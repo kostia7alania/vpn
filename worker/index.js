@@ -146,13 +146,15 @@ const PAGE = String.raw`<!doctype html>
     .lan-card > div { flex: 1 1 310px; min-width: 0; }
     .lan-card label, .lan-card h3 { display: block; margin: 0 0 10px; font-size: 1rem; font-weight: 720; }
     .lan-input { display: block; width: 100%; min-height: 94px; margin: 0 0 12px; padding: 10px; border: 1px solid #575760; border-radius: 9px; background: #121216; color: var(--ink); font: .9rem/1.5 ui-monospace, monospace; resize: vertical; }
-    .lan-status { margin: 9px 0 0; color: var(--green); }
-    .lan-status[data-state="error"] { color: #ffc1a1; }
+    .lan-card .lan-status { margin: 9px 0 0; color: var(--green); }
+    .lan-card .lan-status[data-state="error"] { color: #ffc1a1; }
     .lan-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
     .lan-steps li { position: relative; padding: 9px 13px; border: 1px solid #44444c; border-radius: 10px; background: var(--raised); font-size: .92rem; }
     .lan-steps li + li::before { position: absolute; bottom: 100%; left: 20px; height: 11px; border-left: 2px solid var(--wire); content: ""; }
     .lan-steps small { display: block; margin-top: 2px; color: var(--muted); font-size: .87rem; }
-    .lan-check { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
+    .lan-card .lan-check { margin: 12px 0 0; color: var(--muted); font-size: .9rem; }
+    .faq #lan { scroll-margin-top: 16px; }
+    .faq .lan-card { margin-bottom: 16px; }
     .footer { padding-block: 22px 34px; border-top: 1px solid #29292f; color: var(--muted); font-size: .82rem; }
     .footer-inner, .build { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 15px; }
     .footer p, .build { margin: 0; }
@@ -206,7 +208,7 @@ const PAGE = String.raw`<!doctype html>
     <div class="wrap top-inner">
       <a class="brand" href="#top"><svg class="icon" aria-hidden="true"><use href="#icon-route"></use></svg>VPN для своих</a>
       <nav aria-label="Навигация">
-        <a href="#start">Установка</a><a href="#profiles">Профили</a><a href="#how">Маршрут</a><a href="#lan">Принтер и АТС</a>
+        <a href="#start">Установка</a><a href="#profiles">Профили</a><a href="#how">Маршрут</a>
       </nav>
     </div>
   </header>
@@ -306,29 +308,6 @@ __PROFILE_CARDS__
       </div>
     </section>
 
-    <section id="lan" aria-labelledby="lan-heading">
-      <div class="wrap">
-        <div class="section-head"><h2 id="lan-heading">Принтер и АТС</h2></div>
-        <div class="lan-card">
-          <div id="lan-tools" hidden>
-            <label for="lan-addresses">Локальные IPv4, по одному в строке</label>
-            <textarea class="lan-input" id="lan-addresses" rows="3" maxlength="2048" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="192.168.1.50" aria-describedby="lan-status"></textarea>
-            <button class="button primary" type="button" id="lan-download"><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>Скачать JSON</button>
-            <p class="lan-status" id="lan-status" role="status" hidden></p>
-          </div>
-          <div>
-            <h3>Импорт в AmneziaVPN</h3>
-            <ol class="lan-steps" role="list">
-              <li><strong>Отключите VPN</strong></li>
-              <li><strong>Раздельное туннелирование по сайтам</strong><small>Адреса из списка не должны открываться через VPN</small></li>
-              <li><strong>⋮ → Добавить импортированные сайты к существующим</strong><small>Выберите скачанный JSON</small></li>
-            </ol>
-            <p class="lan-check">Включите раздельное туннелирование, подключите VPN и проверьте устройство.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section aria-labelledby="faq-heading">
       <div class="wrap faq">
         <h2 id="faq-heading">Частые вопросы</h2>
@@ -340,6 +319,26 @@ __PROFILE_CARDS__
           <details>
             <summary>Что делать, если VPN не подключается?</summary>
             <p>Выберите <a href="#profile-direct_sg">«Сингапур напрямую»</a> или попробуйте другую сеть.</p>
+          </details>
+          <details id="lan">
+            <summary>После подключения пропал доступ к локальному устройству?</summary>
+            <div class="lan-card">
+              <div id="lan-tools" hidden>
+                <label for="lan-addresses">IPv4 устройства, по одному адресу в строке</label>
+                <textarea class="lan-input" id="lan-addresses" rows="3" maxlength="2048" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="192.168.1.50" aria-describedby="lan-status"></textarea>
+                <button class="button primary" type="button" id="lan-download"><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>Скачать JSON</button>
+                <p class="lan-status" id="lan-status" role="status" hidden></p>
+              </div>
+              <div>
+                <h3>Импорт в AmneziaVPN</h3>
+                <ol class="lan-steps" role="list">
+                  <li><strong>Отключите VPN</strong></li>
+                  <li><strong>Раздельное туннелирование по сайтам</strong><small>Адреса из списка не должны открываться через VPN</small></li>
+                  <li><strong>⋮ → Добавить импортированные сайты к существующим</strong><small>Выберите скачанный JSON</small></li>
+                </ol>
+                <p class="lan-check">Включите раздельное туннелирование, подключите VPN и проверьте устройство.</p>
+              </div>
+            </div>
           </details>
         </div>
       </div>
@@ -380,6 +379,7 @@ __PROFILE_CARDS__
       picker.hidden = false;
       document.getElementById('install-caption').hidden = false;
 
+      document.getElementById('lan').open = location.hash === '#lan';
       var lanTools = document.getElementById('lan-tools');
       var lanInput = document.getElementById('lan-addresses');
       var lanStatus = document.getElementById('lan-status');

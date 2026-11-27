@@ -17,7 +17,12 @@ const platforms = {
   windows: { name: 'Windows', app: 'AmneziaVPN', download: releases, label: 'Установщики Windows', requirement: 'Windows 10/11, x64.' },
   macos: { name: 'macOS', app: 'AmneziaVPN', download: releases, label: 'Установщик macOS', requirement: 'macOS 14+ по инструкции Amnezia. Для macOS 13 проверьте примечания к релизу.' },
   android: { name: 'Android', app: 'AmneziaVPN', download: 'https://play.google.com/store/apps/details?id=org.amnezia.vpn', label: 'AmneziaVPN в Google Play', requirement: 'Android 9+. Для Android 9–10 выбирайте отдельный APK.' },
-  ios: { name: 'iPhone / iPad', app: 'DefaultVPN', download: 'https://apps.apple.com/app/defaultvpn/id6744725017', label: 'DefaultVPN в App Store', requirement: 'iOS или iPadOS 16+. Можно использовать и актуальную AmneziaVPN, если она доступна в вашем App Store.' },
+  ios: {
+    name: 'iPhone / iPad', app: 'DefaultVPN', label: 'DefaultVPN в App Store',
+    download: 'https://apps.apple.com/app/defaultvpn/id6744725017',
+    ruDownload: 'https://apps.apple.com/ru/app/defaultvpn/id6744725017',
+    requirement: 'iOS или iPadOS 16+. Можно использовать и актуальную AmneziaVPN, если она доступна в вашем App Store.',
+  },
   linux: { name: 'Linux', app: 'AmneziaVPN', download: releases, label: 'Установщик Linux', requirement: 'Linux x86-64. Сверьте дистрибутив с инструкцией Amnezia.' },
 };
 
@@ -61,6 +66,7 @@ const PAGE = String.raw`<!doctype html>
     .step + .step { border-top: 1px solid var(--line); }
     .step:last-child { border-radius: 0 0 15px 15px; background: var(--action); }
     .step-title { display: flex; align-items: first baseline; gap: 10px; margin-bottom: 16px; font-size: 1.125rem; font-weight: 720; letter-spacing: -.018em; }
+    #action-title { scroll-margin-top: 16px; }
     .step-number { color: var(--accent); font-variant-numeric: tabular-nums; }
     fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     fieldset + fieldset { margin-top: 16px; }
@@ -315,19 +321,21 @@ __PROFILE_CARDS__
           byId('client-name').textContent = option.app;
           byId('client-requirement').textContent = option.requirement;
           const link = byId('client-link');
-          link.href = option.download;
+          const russianStore = region === 'ru' && option.ruDownload;
+          link.href = russianStore || option.download;
           link.textContent = option.label;
           const alternative = byId('installer-alternatives');
-          alternative.replaceChildren();
-          if (platform !== 'ios') {
-            const helper = document.createElement('a');
+          const helper = document.createElement('a');
+          if (platform === 'ios') {
+            helper.href = russianStore ? option.download : option.ruDownload;
+            helper.textContent = russianStore ? 'DefaultVPN в другом регионе App Store' : 'DefaultVPN в российском App Store';
+          } else {
             helper.href = platform === 'android' ? '${releases}' : '${mirror}';
             helper.textContent = platform === 'android' ? 'APK на GitHub' : 'Официальное зеркало Amnezia';
-            helper.target = '_blank';
-            helper.rel = 'noopener noreferrer';
-            alternative.append(helper);
           }
-          alternative.hidden = platform === 'ios';
+          helper.target = '_blank';
+          helper.rel = 'noopener noreferrer';
+          alternative.replaceChildren(helper);
           const previous = selectedProfile.firstElementChild;
           if (previous && previous.dataset.profile !== profile) profileBank.append(previous);
           if (profile && cards.get(profile) !== previous) selectedProfile.append(cards.get(profile));

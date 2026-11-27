@@ -88,6 +88,11 @@ const PAGE = String.raw`<!doctype html>
     .install-caption { margin: 0; color: var(--muted); font-size: .9rem; }
     .install-caption a { margin-inline-start: .65em; }
     .mirror-link { display: inline-block; margin-top: 15px; font-size: .88rem; }
+    .region-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .region { padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+    .region h3 { margin: 0 0 5px; font-size: 1.12rem; }
+    .region p { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+    .region-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 15px; }
     .profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
     .profile {
       min-width: 0;
@@ -98,6 +103,7 @@ const PAGE = String.raw`<!doctype html>
     }
     .profile:last-child { grid-column: 1 / -1; }
     .profile.featured { grid-column: 1 / -1; border-color: #98704e; background: #241f1c; }
+    .profile:target { outline: 2px solid var(--accent); outline-offset: 3px; }
     .profile-top { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 7px; }
     .profile h3 { margin: 0; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.02em; }
     .profile .protocol { color: var(--muted); font-size: .8rem; }
@@ -137,6 +143,9 @@ const PAGE = String.raw`<!doctype html>
     .faq summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 3px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); }
     .faq details[open] summary::after { transform: rotate(225deg); }
     .faq p { max-width: 58ch; margin: 0 0 16px; color: var(--muted); font-size: .93rem; }
+    .faq .lan-input { display: block; width: 100%; max-width: 33rem; min-height: 80px; margin: 6px 0 10px; padding: 10px; border: 1px solid #575760; border-radius: 9px; background: #121216; color: var(--ink); font: .9rem ui-monospace, monospace; resize: vertical; }
+    .faq .lan-status { margin: 8px 0; }
+    .faq .lan-status[data-state="error"] { color: #ffc1a1; }
     .footer { padding-block: 22px 34px; border-top: 1px solid #29292f; color: var(--muted); font-size: .82rem; }
     .footer-inner, .build { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 15px; }
     .footer p, .build { margin: 0; }
@@ -151,7 +160,7 @@ const PAGE = String.raw`<!doctype html>
       .os-picker { grid-template-columns: repeat(3, minmax(0, 96px)); }
       .os-tile { min-height: 68px; }
       .install-action { margin-top: 19px; }
-      .profile-grid, .faq { grid-template-columns: 1fr; }
+      .region-grid, .profile-grid, .faq { grid-template-columns: 1fr; }
       .section-head { margin-bottom: 18px; }
       .route-map { padding: 17px; }
       .route-flow { display: flex; flex-direction: column; align-items: stretch; }
@@ -244,7 +253,22 @@ const PAGE = String.raw`<!doctype html>
       <div class="wrap">
         <div class="section-head">
           <h2 id="profiles-heading">Профили подключения</h2>
-          <p>Скопируйте ключ «Авто». В приложении нажмите <strong>+</strong>, вставьте ключ и подключитесь.</p>
+          <p>Выберите маршрут, скопируйте ключ и добавьте его через <strong>+</strong> в приложении.</p>
+        </div>
+        <div class="region-grid">
+          <div class="region">
+            <h3>Я в РФ</h3>
+            <p>«Авто» подключается через сервер в России и выбирает выход по правилам профиля.</p>
+            <a class="button primary" href="#profile-auto">К профилю «Авто»</a>
+          </div>
+          <div class="region">
+            <h3>Я за границей</h3>
+            <p>«Сингапур напрямую» подключается к Сингапуру. Выберите «Россия», если сайту нужен российский IP.</p>
+            <div class="region-actions">
+              <a class="button" href="#profile-direct_sg">К профилю «Сингапур напрямую»</a>
+              <a href="#profile-russia">Профиль «Россия»</a>
+            </div>
+          </div>
         </div>
         <div class="profile-grid">
 __PROFILE_CARDS__
@@ -286,8 +310,25 @@ __PROFILE_CARDS__
             <p>Когда текущий узел недоступен или другой стабильно быстрее. При переключении внешний IP может измениться, а соединение прерваться.</p>
           </details>
           <details>
-            <summary>Все ли российские сайты идут напрямую?</summary>
-            <p>Из России открываются сайты из списка исключений. Если российский IP нужен для всех сайтов, выберите профиль «Россия».</p>
+            <summary>Как пустить выбранные российские сайты напрямую?</summary>
+            <p>У «Авто» сайты из списка выходят с сервера в России. Для выхода через своего провайдера добавьте согласованные адреса в исключения на устройстве. Amnezia сохраняет IPv4, поэтому проверяйте маршрут после смены IP сайта.</p>
+            <p><a href="https://docs.amnezia.org/ru/documentation/instructions/vpn-split-tunneling/">Раздельное туннелирование в Amnezia</a></p>
+          </details>
+          <details>
+            <summary>Принтер и АТС в локальной сети</summary>
+            <p>Соберите список из точных частных IPv4 устройств. Адреса обрабатываются в браузере.</p>
+            <div id="lan-tools" hidden>
+              <label for="lan-addresses">Локальные IPv4, по одному в строке</label>
+              <textarea class="lan-input" id="lan-addresses" maxlength="2048" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="192.168.1.50" aria-describedby="lan-status"></textarea>
+              <button class="button" type="button" id="lan-download">Скачать список для Amnezia</button>
+              <p class="lan-status" id="lan-status" role="status" hidden></p>
+            </div>
+            <p>В AmneziaVPN откройте раздельное туннелирование по сайтам. Выберите «Адреса из списка не должны открываться через VPN» → ⋮ → «Добавить импортированные сайты к существующим». При включённом VPN проверьте, что принтер и АТС доступны. <a href="https://github.com/amnezia-vpn/amnezia-client/issues/2581">Отчёт о сбое исключений с VLESS на Windows</a></p>
+            <p>Для Tailscale и NetBird используйте маршруты и DNS их клиентов.</p>
+          </details>
+          <details>
+            <summary>Запрет прямого выхода к рабочим сервисам</summary>
+            <p>Для согласованных сервисов, например ChatGPT, Codex и Claude, ИТ-администратор задаёт запрет прямого выхода на устройстве или сетевом шлюзе. Правило должно действовать и при выключенном VPN.</p>
           </details>
           <details>
             <summary>Что делать, если VPN не подключается?</summary>
@@ -331,6 +372,45 @@ __PROFILE_CARDS__
       showInstaller();
       picker.hidden = false;
       document.getElementById('install-caption').hidden = false;
+
+      var lanTools = document.getElementById('lan-tools');
+      var lanInput = document.getElementById('lan-addresses');
+      var lanStatus = document.getElementById('lan-status');
+      if (typeof URL.createObjectURL === 'function') {
+        lanTools.hidden = false;
+        document.getElementById('lan-download').addEventListener('click', function () {
+          var addresses = Array.from(new Set(lanInput.value.trim().split(/\s+/)));
+          var valid = addresses.every(function (address) {
+            if (!/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(address)) return false;
+            var octets = address.split('.').map(Number);
+            return octets.every(function (octet) { return octet <= 255; }) &&
+              (octets[0] === 10 || (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
+                (octets[0] === 192 && octets[1] === 168));
+          });
+          lanStatus.hidden = false;
+          if (!valid) {
+            lanInput.setAttribute('aria-invalid', 'true');
+            lanStatus.dataset.state = 'error';
+            lanStatus.textContent = 'Введите точные локальные IPv4. Пример 192.168.1.50';
+            lanInput.focus();
+            return;
+          }
+          lanInput.removeAttribute('aria-invalid');
+          lanStatus.dataset.state = 'ready';
+          var entries = addresses.map(function (address) {
+            return { hostname: address, ips: [address], ip: address };
+          });
+          var url = URL.createObjectURL(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }));
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = 'amnezia-lan-ips.json';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          lanStatus.textContent = 'Список готов к импорту в AmneziaVPN.';
+        });
+      }
 
       document.querySelectorAll('[data-profile]').forEach(function (card) {
         var button = card.querySelector('.copy');
@@ -380,7 +460,7 @@ function renderProfile({ id, title, description }, value) {
   const clientLink = isHysteria
     ? '<a href="https://github.com/apernet/hysteria/releases/latest" target="_blank" rel="noopener noreferrer">Скачать клиент Hysteria 2</a>'
     : '';
-  return `          <article class="profile${isAuto ? ' featured' : ''}" data-profile="${id}">
+  return `          <article class="profile${isAuto ? ' featured' : ''}" id="profile-${id}" data-profile="${id}">
             <div class="profile-top"><h3>${title}</h3><span class="protocol">${protocol}</span></div>
             <p>${description}</p>
             <div class="profile-actions">

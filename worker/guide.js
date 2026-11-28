@@ -1,3 +1,5 @@
+import { header, icon, shellStyles } from './appearance.js';
+
 export default String.raw`<!doctype html>
 <html lang="ru">
 <head>
@@ -5,71 +7,83 @@ export default String.raw`<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#141417">
+  <meta name="theme-color" content="#eef3ee">
   <title>Документация по VPN</title>
   <style>
-    :root { color-scheme: dark; --bg: #141417; --ink: #f6f2ee; --muted: #c9c0bf; --line: #46434a; --accent: #ffbc83; }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, sans-serif; }
-    a { color: var(--accent); text-underline-offset: .24em; overflow-wrap: anywhere; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .wrap { width: min(770px, calc(100% - 36px)); margin-inline: auto; }
-    header { border-bottom: 1px solid var(--line); }
-    header a { display: inline-flex; align-items: center; min-height: 52px; }
-    main { padding-block: 28px 50px; }
-    h1 { margin: 0 0 14px; font-size: clamp(2.125rem, 1.35rem + 3.6vw, 3.4rem); line-height: 1.1; letter-spacing: -.04em; }
-    h2, h3 { line-height: 1.3; }
-    h2 { margin: 0 0 14px; font-size: clamp(1.45rem, 1.1rem + 1.3vw, 2rem); }
-    h3 { margin: 22px 0 8px; font-size: 1.1rem; }
-    p, ol, ul, dl { margin-block: 8px 13px; }
+${shellStyles}
+    .guide-layout { display: grid; grid-template-areas: "intro" "contents" "article"; min-width: 0; gap: 17px; padding-block: 28px 44px; }
+    .guide-intro { grid-area: intro; min-width: 0; }
+    .guide-intro .icon { width: 32px; height: 32px; color: var(--accent); }
+    h1 { margin: 5px 0 0; font-size: clamp(2.05rem, 1.4rem + 2.45vw, 3.65rem); line-height: 1.06; letter-spacing: -.058em; }
+    .guide-intro p { max-width: 54ch; margin: 8px 0 0; color: var(--muted); }
+    .contents { grid-area: contents; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .contents-title { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; padding-inline: 8px; font-size: .87rem; font-weight: 740; }
+    .contents-title .icon { color: var(--accent); }
+    .contents-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px; }
+    .contents a { display: flex; align-items: center; min-height: 44px; padding: 5px 8px; border-radius: 6px; color: var(--muted); font-size: .87rem; line-height: 1.25; text-decoration: none; }
+    .contents a:hover { color: var(--accent); background: #edf4ee; }
+    .contents a[aria-current=location] { color: var(--accent); background: var(--selection); font-weight: 680; }
+    .guide-content { grid-area: article; min-width: 0; align-self: start; padding: clamp(16px, 3.5vw, 34px); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+    h2, h3 { line-height: 1.25; }
+    h2 { margin: 0 0 10px; font-size: clamp(1.35rem, 1.04rem + 1.05vw, 1.95rem); letter-spacing: -.035em; }
+    h3 { margin: 20px 0 8px; font-size: 1.1rem; letter-spacing: -.02em; }
+    p, ol, ul, dl { margin-block: 8px 12px; }
     ol, ul { padding-inline-start: 1.4em; }
     li + li { margin-top: 6px; }
     dt { margin-top: 9px; font-weight: 690; }
     dd { margin-inline-start: 0; }
-    nav { display: flex; flex-wrap: wrap; gap: 0 15px; }
-    nav a { display: inline-flex; align-items: center; min-height: 44px; }
-    section { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
-    [id] { scroll-margin-top: 16px; }
-    .small { color: var(--muted); font-size: .87rem; }
-    .callout { padding: 9px 13px; border-left: 2px solid var(--accent); background: #242024; }
-    summary { min-height: 44px; padding-block: 10px; color: var(--accent); cursor: pointer; }
+    .guide-content a { overflow-wrap: anywhere; }
+    .guide-content section + section { margin-top: 24px; padding-top: 21px; border-top: 1px solid var(--line); }
+    [id] { scroll-margin-top: 18px; }
+    .small { color: var(--muted); font-size: .86rem; }
+    .callout { padding: 10px 13px; border-left: 2px solid #5d9e83; background: #eaf4ec; border-radius: 0 7px 7px 0; }
+    .guide-content details { margin-block: 8px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .guide-content details[open] { padding-bottom: 5px; }
+    .platform-guide summary { color: var(--ink); }
+    .platform-guide summary:hover { color: var(--accent); }
     code, pre { font: .9em/1.55 ui-monospace, monospace; overflow-wrap: anywhere; }
-    pre { padding: 12px; white-space: pre-wrap; background: #232126; border: 1px solid var(--line); border-radius: 8px; }
+    pre { padding: 12px; white-space: pre-wrap; background: #edf4ee; border: 1px solid var(--line); border-radius: 8px; }
     label { display: block; margin: 12px 0 5px; font-weight: 650; }
-    textarea { display: block; width: 100%; max-width: 32rem; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: #19181d; color: var(--ink); resize: vertical; }
-    button { min-height: 44px; margin-top: 9px; padding: 8px 13px; border: 0; border-radius: 8px; background: var(--accent); color: #27180e; font: inherit; font-weight: 690; cursor: pointer; }
+    textarea { display: block; width: 100%; max-width: 32rem; padding: 9px; border: 1px solid #9bb7a9; border-radius: 8px; background: var(--surface); color: var(--ink); resize: vertical; }
+    #lan-download { margin-top: 9px; }
     #lan-status { min-height: 1.6em; }
-    [hidden] { display: none !important; }
+    @media (min-width: 54rem) {
+      .guide-layout { grid-template-areas: "contents intro" "contents article"; grid-template-columns: 215px minmax(0, 780px); justify-content: center; align-items: start; gap: 22px 30px; padding-block: 34px 60px; }
+      .contents { position: sticky; top: 18px; }
+      .contents-links { grid-template-columns: minmax(0, 1fr); }
+      .contents a.topic-link { min-height: 36px; padding-inline-start: 18px; font-size: .82rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .contents a { transition: background-color .18s ease, color .18s ease; }
+    }
   </style>
 </head>
 <body>
-  <header><div class="wrap"><a href="../">К подключению VPN</a></div></header>
-  <main class="wrap">
-    <h1>Документация по VPN</h1>
-    <nav aria-label="Разделы документации">
-      <a href="#clients">Клиенты</a>
-      <a href="#direct">Прямой выход</a>
-      <a href="#strict">Блокировка без VPN</a>
-      <a href="#verify">Проверка</a>
-      <a href="#lan">Локальная сеть</a>
-    </nav>
-
+  ${header(true)}
+  <main class="wrap guide-layout">
+    <div class="guide-intro">
+      ${icon('book')}
+      <h1>Документация по VPN</h1>
+      <p>Установка клиентов, правила маршрутизации и проверка соединения.</p>
+    </div>
+    <aside class="contents">
+      <nav aria-label="Оглавление">
+        <p class="contents-title">${icon('list')} Оглавление</p>
+        <div class="contents-links">
+          <a href="#clients" aria-current="location">Клиенты и импорт</a>
+          <a class="topic-link" href="#troubleshooting">Проблемы с подключением</a>
+          <a class="topic-link" href="#hysteria">Профиль Hysteria 2</a>
+          <a href="#direct">Прямой выход</a>
+          <a href="#strict">Блокировка без VPN</a>
+          <a href="#gateway">Управляемый шлюз</a>
+          <a href="#verify">Проверка маршрутов</a>
+          <a href="#lan">Локальная сеть</a>
+        </div>
+      </nav>
+    </aside>
+    <article class="guide-content" aria-label="Инструкции">
     <section id="clients">
       <h2>Клиенты и импорт</h2>
-      <p class="small">Версии и официальная документация сверены 27.11.2026. Перед установкой проверьте требования свежего релиза и разрядность устройства.</p>
-      <dl>
-        <dt>Windows</dt>
-        <dd>AmneziaVPN для Windows 10 1809 и новее или Windows 11, x64. Выберите <code>_windows_x64.exe</code> в релизе. <a href="https://docs.amnezia.org/ru/documentation/instructions/installing-app-on-windows/">Инструкция Amnezia</a>.</dd>
-        <dt>macOS</dt>
-        <dd>В инструкции Amnezia указана macOS 14 и новее. Релиз 5.1.1.10 также указывает поддержку macOS 13 для <code>.pkg</code>. При установке на macOS 13 сверяйтесь с примечаниями к конкретному пакету. <a href="https://docs.amnezia.org/ru/documentation/instructions/installing-app-on-macos/">Инструкция Amnezia</a>.</dd>
-        <dt>Android</dt>
-        <dd><a href="https://play.google.com/store/apps/details?id=org.amnezia.vpn">AmneziaVPN в Google Play</a> или <a href="https://github.com/amnezia-vpn/amnezia-client/releases/latest">официальный APK</a>. Для Android 9–10 и 11+ в релизе 5.1.1.10 отдельные APK. Выберите пакет для своей версии Android и архитектуры. <a href="https://docs.amnezia.org/ru/documentation/installing-apk-files-for-android/">Установка APK</a>.</dd>
-        <dt>iPhone и iPad</dt>
-        <dd><a href="https://apps.apple.com/app/defaultvpn/id6744725017">DefaultVPN</a> для iOS и iPadOS 16+. В <a href="https://apps.apple.com/ru/app/defaultvpn/id6744725017">российском App Store</a> на дату проверки была версия 2.0.2. Для VLESS используйте актуальную версию. <a href="https://apps.apple.com/app/amneziavpn/id1600529900">AmneziaVPN</a> доступна в поддерживаемых регионах App Store. Доступность зависит от региона учётной записи. <a href="https://docs.amnezia.org/ru/documentation/instructions/amnezia-on-ios-in-russia/">Инструкция Amnezia для iOS</a>.</dd>
-        <dt>Linux</dt>
-        <dd>AmneziaVPN для x86-64, установщик <code>_linux_x64.run</code>. Сверьте дистрибутив со списком проверенных и установите зависимости для вашего выпуска. Оставьте подсистему IPv6 включённой, иначе AmneziaVPN может не подключиться. <a href="https://docs.amnezia.org/ru/documentation/installing-app-on-linux/">Инструкция Amnezia</a>.</dd>
-      </dl>
-      <p><a href="https://github.com/amnezia-vpn/amnezia-client/releases/latest">Актуальный стабильный релиз AmneziaVPN</a> · <a href="https://storage.googleapis.com/amnezia/amnezia.org?m-path=/ru/downloads">Официальное зеркало загрузок</a>.</p>
       <ol>
         <li>Скопируйте весь ключ VLESS-профиля на том устройстве, где установлен клиент.</li>
         <li>Откройте клиент, нажмите «+», вставьте ключ, подтвердите импорт и нажмите «Подключиться». При первом запуске разрешите системное VPN-подключение.</li>
@@ -77,21 +91,42 @@ export default String.raw`<!doctype html>
       </ol>
       <p class="small"><a href="https://docs.amnezia.org/ru/documentation/instructions/connect-via-text-key/">Импорт ключа AmneziaVPN</a> · <a href="https://docs.amnezia.org/ru/documentation/alternative-clients/#приложения-для-xray-reality">Поддержка XRay Reality</a> · <a href="https://github.com/amnezia-vpn/DefaultVPN/blob/dev/client/ui/controllers/importController.cpp#L96-L109">Импорт VLESS в DefaultVPN</a>.</p>
 
-      <h3 id="troubleshooting">Если подключение не получилось</h3>
-      <ol>
-        <li>Сверьте версию клиента, протокол и тип ключа. Проверьте, что скопирована вся строка. Для этих VLESS-профилей подходит AmneziaVPN, а на iPhone и iPad также DefaultVPN.</li>
-        <li>Отключите старый профиль в приложении и попробуйте «Сингапур напрямую» с отметкой VLESS или другую сеть. Если включена блокировка без VPN, оставьте её включённой во время проверки.</li>
-        <li>Есть статус «Подключено», но страницы не открываются? Проверьте другой сайт, DNS, конфликт с рабочим VPN и правила фильтра. Сохраните версию, протокол и код ошибки без ключа подключения.</li>
-      </ol>
+      <details>
+        <summary>Требования и загрузки по устройствам</summary>
+        <p class="small">Версии и официальная документация сверены 27.11.2026. Перед установкой проверьте требования свежего релиза и разрядность устройства.</p>
+        <dl>
+          <dt>Windows</dt>
+          <dd>AmneziaVPN для Windows 10 1809 и новее или Windows 11, x64. Выберите <code>_windows_x64.exe</code> в релизе. <a href="https://docs.amnezia.org/ru/documentation/instructions/installing-app-on-windows/">Инструкция Amnezia</a>.</dd>
+          <dt>macOS</dt>
+          <dd>В инструкции Amnezia указана macOS 14 и новее. Релиз 5.1.1.10 также указывает поддержку macOS 13 для <code>.pkg</code>. При установке на macOS 13 сверяйтесь с примечаниями к конкретному пакету. <a href="https://docs.amnezia.org/ru/documentation/instructions/installing-app-on-macos/">Инструкция Amnezia</a>.</dd>
+          <dt>Android</dt>
+          <dd><a href="https://play.google.com/store/apps/details?id=org.amnezia.vpn">AmneziaVPN в Google Play</a> или <a href="https://github.com/amnezia-vpn/amnezia-client/releases/latest">официальный APK</a>. Для Android 9–10 и 11+ в релизе 5.1.1.10 отдельные APK. Выберите пакет для своей версии Android и архитектуры. <a href="https://docs.amnezia.org/ru/documentation/installing-apk-files-for-android/">Установка APK</a>.</dd>
+          <dt>iPhone и iPad</dt>
+          <dd><a href="https://apps.apple.com/app/defaultvpn/id6744725017">DefaultVPN</a> для iOS и iPadOS 16+. В <a href="https://apps.apple.com/ru/app/defaultvpn/id6744725017">российском App Store</a> на дату проверки была версия 2.0.2. Для VLESS используйте актуальную версию. <a href="https://apps.apple.com/app/amneziavpn/id1600529900">AmneziaVPN</a> доступна в поддерживаемых регионах App Store. Доступность зависит от региона учётной записи. <a href="https://docs.amnezia.org/ru/documentation/instructions/amnezia-on-ios-in-russia/">Инструкция Amnezia для iOS</a>.</dd>
+          <dt>Linux</dt>
+          <dd>AmneziaVPN для x86-64, установщик <code>_linux_x64.run</code>. Сверьте дистрибутив со списком проверенных и установите зависимости для вашего выпуска. Оставьте подсистему IPv6 включённой, иначе AmneziaVPN может не подключиться. <a href="https://docs.amnezia.org/ru/documentation/installing-app-on-linux/">Инструкция Amnezia</a>.</dd>
+        </dl>
+        <p><a href="https://github.com/amnezia-vpn/amnezia-client/releases/latest">Актуальный стабильный релиз AmneziaVPN</a> · <a href="https://storage.googleapis.com/amnezia/amnezia.org?m-path=/ru/downloads">Официальное зеркало загрузок</a>.</p>
+      </details>
 
-      <h3 id="hysteria">Запасной профиль Hysteria 2</h3>
-      <p>Для Windows, macOS и Linux используйте <a href="https://github.com/HyNetworks/hysteria/releases/latest">официальный клиент Hysteria 2</a>. Скопируйте <a href="../#profile-hysteria">ключ Hysteria 2</a> целиком. Параметр <code>pinSHA256</code> проверяет отпечаток сертификата. При несовпадении отпечатка остановитесь и получите актуальный профиль.</p>
-      <p>Сохраните конфигурацию <code>config.yaml</code> рядом с клиентом, подставив ключ вместо текста в кавычках.</p>
-      <pre><code>server: 'ВСТАВЬТЕ_КЛЮЧ_ЦЕЛИКОМ'
+      <details id="troubleshooting">
+        <summary>Если подключение не получилось</summary>
+        <ol>
+          <li>Сверьте версию клиента, протокол и тип ключа. Проверьте, что скопирована вся строка. Для этих VLESS-профилей подходит AmneziaVPN, а на iPhone и iPad также DefaultVPN.</li>
+          <li>Отключите старый профиль в приложении и попробуйте «Сингапур напрямую» с отметкой VLESS или другую сеть. Если включена блокировка без VPN, оставьте её включённой во время проверки.</li>
+          <li>Есть статус «Подключено», но страницы не открываются? Проверьте другой сайт, DNS, конфликт с рабочим VPN и правила фильтра. Сохраните версию, протокол и код ошибки без ключа подключения.</li>
+        </ol>
+      </details>
+      <details id="hysteria">
+        <summary>Запасной профиль Hysteria 2</summary>
+        <p>Для Windows, macOS и Linux используйте <a href="https://github.com/HyNetworks/hysteria/releases/latest">официальный клиент Hysteria 2</a>. Скопируйте <a href="../#profile-hysteria">ключ Hysteria 2</a> целиком. Параметр <code>pinSHA256</code> проверяет отпечаток сертификата. При несовпадении отпечатка остановитесь и получите актуальный профиль.</p>
+        <p>Сохраните конфигурацию <code>config.yaml</code> рядом с клиентом, подставив ключ вместо текста в кавычках.</p>
+        <pre><code>server: 'ВСТАВЬТЕ_КЛЮЧ_ЦЕЛИКОМ'
 socks5:
   listen: 127.0.0.1:1080</code></pre>
-      <p>Запустите клиент с командой <code>hysteria client -c config.yaml</code>, используя имя скачанного файла. В приложении для проверки укажите SOCKS5 <code>127.0.0.1:1080</code>, включите разрешение имён через SOCKS5 и повторите проверку IP. Этот режим работает для приложений, настроенных на прокси. Для системного TUN используйте официальное руководство и отдельно проверяйте политику выхода. Для мобильных устройств в этом руководстве используйте VLESS.</p>
-      <p class="small"><a href="https://v2.hysteria.network/docs/getting-started/Client/">Запуск и режимы Hysteria</a> · <a href="https://v2.hysteria.network/docs/developers/URI-Scheme/">Формат ключа и отпечатка</a>.</p>
+        <p>Запустите клиент с командой <code>hysteria client -c config.yaml</code>, используя имя скачанного файла. В приложении для проверки укажите SOCKS5 <code>127.0.0.1:1080</code>, включите разрешение имён через SOCKS5 и повторите проверку IP. Этот режим работает для приложений, настроенных на прокси. Для системного TUN используйте официальное руководство и отдельно проверяйте политику выхода. Для мобильных устройств в этом руководстве используйте VLESS.</p>
+        <p class="small"><a href="https://v2.hysteria.network/docs/getting-started/Client/">Запуск и режимы Hysteria</a> · <a href="https://v2.hysteria.network/docs/developers/URI-Scheme/">Формат ключа и отпечатка</a>.</p>
+      </details>
     </section>
 
     <section id="direct">
@@ -136,45 +171,51 @@ socks5:
       <p class="callout">Начните с закрытого прямого выхода и добавляйте только проверенные исключения. Проверка выполняется на устройстве или шлюзе. Импорт ключа либо JSON меняет настройки клиента.</p>
       <p class="small">Штатный <a href="https://docs.amnezia.org/ru/documentation/instructions/killswitch/">KillSwitch AmneziaVPN</a> на Windows, macOS и Linux реагирует на неожиданный обрыв. При ручном отключении он восстанавливает интернет. В стабильной версии 5.1.1.10 <a href="https://github.com/amnezia-vpn/amnezia-client/blob/5.1.1.10/client/ui/qml/Pages2/PageSettingsKillSwitch.qml#L116-L142">строгий переключатель скрыт и отключён</a>. Автозапуск приложения сам по себе оставляет окно до подключения.</p>
 
-      <h3 id="strict-windows">Windows</h3>
-      <ol>
-        <li>Попросите администратора настроить Windows Defender Firewall для всех трёх профилей сети. В параметрах профилей включите блокировку исходящих без разрешающего правила и проверьте действующие разрешения из локальной политики и GPO.</li>
-        <li>Разрешите выход через проверенный интерфейс туннеля, соединение процесса VPN только с его сервером и нужным портом, а также точные LAN и рабочие маршруты. Если интерфейс VLESS меняется, проверяйте его после обновления и перезапуска. Для доменных исключений используйте шлюз. Широкое явное правило Block перекрывает явные Allow.</li>
-        <li>Оставьте политику включённой при выходе из AmneziaVPN и перезапуске Windows. Выполните <a href="#verify">проверку</a> на каждой используемой сети.</li>
-      </ol>
-      <p class="small"><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules">Приоритет правил Windows Firewall</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/netsecurity/set-netfirewallprofile">Исходящая политика профилей Windows</a>.</p>
-
-      <h3 id="strict-macos">macOS</h3>
-      <ol>
-        <li>Используйте <a href="#gateway">управляемый шлюз</a>. Системный экран «Брандмауэр» управляет входящими соединениями.</li>
-        <li>Для защиты на самом Mac администратор может установить постоянную политику PF с запретом исходящих на физических интерфейсах, кроме узких LAN, рабочих и управляющих соединений. Загрузите правила при старте до доступа к сети, сохраните системные и рабочие правила и привяжите разрешения к реальному интерфейсу туннеля.</li>
-        <li>Проверьте блокировку до входа или запуска VPN, после ручного отключения и после смены Wi-Fi или Ethernet. Если порядок активации фильтра и интерфейсов не подтверждён, используйте шлюз.</li>
-      </ol>
-      <p class="small"><a href="https://support.apple.com/guide/security/firewall-security-in-macos-seca0e83763f/web">Назначение брандмауэра macOS</a> · <a href="https://developer.apple.com/documentation/technotes/tn3165-packet-filter-is-not-api">PF для администраторов</a> · Локальная справка <code>man pf.conf</code> и <code>man pfctl</code>.</p>
-
-      <h3 id="strict-android">Android</h3>
-      <ol>
-        <li>Импортируйте профиль и один раз подключитесь в AmneziaVPN. В системных настройках откройте VPN и настройки AmneziaVPN. Включите «Постоянная VPN» и «Блокировать соединения без VPN». Названия и путь зависят от устройства.</li>
-        <li>Для полной блокировки уберите исключения по приложениям и адресам. В одном профиле Android активен один VPN-сервис. Если блокировка мешает LAN или рабочему туннелю, перенесите общую политику на управляемый шлюз или согласуйте отдельный рабочий профиль с администратором.</li>
-        <li>Отключите туннель в приложении, оставляя обе системные настройки включёнными. Проверьте отказ или автоматическое переподключение без выхода через провайдера. Повторите при обрыве и после перезагрузки, на Wi-Fi и мобильной сети. Выключение системной блокировки или удаление профиля снимает защиту.</li>
-      </ol>
-      <p class="small"><a href="https://developer.android.com/develop/connectivity/vpn#always-on">Android Always-on и блокировка соединений</a>.</p>
-
-      <h3 id="strict-ios">iPhone и iPad</h3>
-      <ol>
-        <li>Для VLESS в AmneziaVPN или DefaultVPN используйте <a href="#gateway">управляемый шлюз</a>. Для мобильной сети и других Wi-Fi нужен отдельный управляемый путь. Выключите мобильные данные и не переходите в другую сеть при проверке защиты своего шлюза.</li>
-        <li>Если нужна защита вне сети этого шлюза, обратитесь к администратору за Apple Always On VPN с управляемым IKEv2. Классический профиль требует supervision. В iOS и iPadOS 27 есть декларативный Always-on IKEv2 для Device Enrollment, которому supervision не требуется. Оба варианта требуют отдельного сервера и профиля IKEv2.</li>
-        <li>Проверьте ручное отключение в VLESS-клиенте, обрыв, перезагрузку, переход между Wi-Fi и мобильной сетью. VPN On Demand отвечает за подключение при условиях профиля. Покрытие каждой сети подтверждайте тестом на отсутствие прямого выхода. На личном iPhone вне управляемой сети защита по этим инструкциям не настроена.</li>
-      </ol>
-      <p class="small"><a href="https://support.apple.com/en-euro/guide/deployment/dep00e2509ce/1/web/1.0">Профили IKEv2 и Always On у Apple</a> · <a href="https://github.com/amnezia-vpn/amnezia-client/blob/5.1.1.10/client/platforms/ios/ios_controller.mm#L781-L794">Инициализация VLESS в AmneziaVPN</a>.</p>
-
-      <h3 id="strict-linux">Linux</h3>
-      <ol>
-        <li>Попросите администратора настроить постоянный ruleset nftables семейства <code>inet</code>. В <code>output</code> примените запрет по умолчанию, разрешив выход через TUN, узкое соединение процесса VPN до сервера, согласованные LAN и рабочую сеть. Для шлюза аналогично фильтруйте <code>forward</code> и исходящие соединения локального прокси в <code>output</code>.</li>
-        <li>Установите правила до появления внешней сети. Например, в Ubuntu используйте <code>nftables.service</code> для загрузки <code>/etc/nftables.conf</code>. Согласуйте порядок запуска с сетью и VPN, проверьте существующие таблицы и не сбрасывайте рабочие политики. Фильтруйте IPv4 и IPv6, оставив подсистему IPv6 включённой.</li>
-        <li>Проверьте <a href="#verify">блокировку</a> после ручной остановки, обрыва и перезагрузки. При пересоздании интерфейса сохраните запрет до появления разрешённого маршрута.</li>
-      </ol>
-      <p class="small"><a href="https://documentation.ubuntu.com/security/security-features/network/firewall/nftables/">Постоянная конфигурация nftables в Ubuntu</a> · <a href="https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks">Выбор цепочек Netfilter</a>.</p>
+      <details class="platform-guide" id="strict-windows">
+        <summary>Windows</summary>
+        <ol>
+          <li>Попросите администратора настроить Windows Defender Firewall для всех трёх профилей сети. В параметрах профилей включите блокировку исходящих без разрешающего правила и проверьте действующие разрешения из локальной политики и GPO.</li>
+          <li>Разрешите выход через проверенный интерфейс туннеля, соединение процесса VPN только с его сервером и нужным портом, а также точные LAN и рабочие маршруты. Если интерфейс VLESS меняется, проверяйте его после обновления и перезапуска. Для доменных исключений используйте шлюз. Широкое явное правило Block перекрывает явные Allow.</li>
+          <li>Оставьте политику включённой при выходе из AmneziaVPN и перезапуске Windows. Выполните <a href="#verify">проверку</a> на каждой используемой сети.</li>
+        </ol>
+        <p class="small"><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules">Приоритет правил Windows Firewall</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/netsecurity/set-netfirewallprofile">Исходящая политика профилей Windows</a>.</p>
+      </details>
+      <details class="platform-guide" id="strict-macos">
+        <summary>macOS</summary>
+        <ol>
+          <li>Используйте <a href="#gateway">управляемый шлюз</a>. Системный экран «Брандмауэр» управляет входящими соединениями.</li>
+          <li>Для защиты на самом Mac администратор может установить постоянную политику PF с запретом исходящих на физических интерфейсах, кроме узких LAN, рабочих и управляющих соединений. Загрузите правила при старте до доступа к сети, сохраните системные и рабочие правила и привяжите разрешения к реальному интерфейсу туннеля.</li>
+          <li>Проверьте блокировку до входа или запуска VPN, после ручного отключения и после смены Wi-Fi или Ethernet. Если порядок активации фильтра и интерфейсов не подтверждён, используйте шлюз.</li>
+        </ol>
+        <p class="small"><a href="https://support.apple.com/guide/security/firewall-security-in-macos-seca0e83763f/web">Назначение брандмауэра macOS</a> · <a href="https://developer.apple.com/documentation/technotes/tn3165-packet-filter-is-not-api">PF для администраторов</a> · Локальная справка <code>man pf.conf</code> и <code>man pfctl</code>.</p>
+      </details>
+      <details class="platform-guide" id="strict-android">
+        <summary>Android</summary>
+        <ol>
+          <li>Импортируйте профиль и один раз подключитесь в AmneziaVPN. В системных настройках откройте VPN и настройки AmneziaVPN. Включите «Постоянная VPN» и «Блокировать соединения без VPN». Названия и путь зависят от устройства.</li>
+          <li>Для полной блокировки уберите исключения по приложениям и адресам. В одном профиле Android активен один VPN-сервис. Если блокировка мешает LAN или рабочему туннелю, перенесите общую политику на управляемый шлюз или согласуйте отдельный рабочий профиль с администратором.</li>
+          <li>Отключите туннель в приложении, оставляя обе системные настройки включёнными. Проверьте отказ или автоматическое переподключение без выхода через провайдера. Повторите при обрыве и после перезагрузки, на Wi-Fi и мобильной сети. Выключение системной блокировки или удаление профиля снимает защиту.</li>
+        </ol>
+        <p class="small"><a href="https://developer.android.com/develop/connectivity/vpn#always-on">Android Always-on и блокировка соединений</a>.</p>
+      </details>
+      <details class="platform-guide" id="strict-ios">
+        <summary>iPhone и iPad</summary>
+        <ol>
+          <li>Для VLESS в AmneziaVPN или DefaultVPN используйте <a href="#gateway">управляемый шлюз</a>. Для мобильной сети и других Wi-Fi нужен отдельный управляемый путь. Выключите мобильные данные и не переходите в другую сеть при проверке защиты своего шлюза.</li>
+          <li>Если нужна защита вне сети этого шлюза, обратитесь к администратору за Apple Always On VPN с управляемым IKEv2. Классический профиль требует supervision. В iOS и iPadOS 27 есть декларативный Always-on IKEv2 для Device Enrollment, которому supervision не требуется. Оба варианта требуют отдельного сервера и профиля IKEv2.</li>
+          <li>Проверьте ручное отключение в VLESS-клиенте, обрыв, перезагрузку, переход между Wi-Fi и мобильной сетью. VPN On Demand отвечает за подключение при условиях профиля. Покрытие каждой сети подтверждайте тестом на отсутствие прямого выхода. На личном iPhone вне управляемой сети защита по этим инструкциям не настроена.</li>
+        </ol>
+        <p class="small"><a href="https://support.apple.com/en-euro/guide/deployment/dep00e2509ce/1/web/1.0">Профили IKEv2 и Always On у Apple</a> · <a href="https://github.com/amnezia-vpn/amnezia-client/blob/5.1.1.10/client/platforms/ios/ios_controller.mm#L781-L794">Инициализация VLESS в AmneziaVPN</a>.</p>
+      </details>
+      <details class="platform-guide" id="strict-linux">
+        <summary>Linux</summary>
+        <ol>
+          <li>Попросите администратора настроить постоянный ruleset nftables семейства <code>inet</code>. В <code>output</code> примените запрет по умолчанию, разрешив выход через TUN, узкое соединение процесса VPN до сервера, согласованные LAN и рабочую сеть. Для шлюза аналогично фильтруйте <code>forward</code> и исходящие соединения локального прокси в <code>output</code>.</li>
+          <li>Установите правила до появления внешней сети. Например, в Ubuntu используйте <code>nftables.service</code> для загрузки <code>/etc/nftables.conf</code>. Согласуйте порядок запуска с сетью и VPN, проверьте существующие таблицы и не сбрасывайте рабочие политики. Фильтруйте IPv4 и IPv6, оставив подсистему IPv6 включённой.</li>
+          <li>Проверьте <a href="#verify">блокировку</a> после ручной остановки, обрыва и перезагрузки. При пересоздании интерфейса сохраните запрет до появления разрешённого маршрута.</li>
+        </ol>
+        <p class="small"><a href="https://documentation.ubuntu.com/security/security-features/network/firewall/nftables/">Постоянная конфигурация nftables в Ubuntu</a> · <a href="https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks">Выбор цепочек Netfilter</a>.</p>
+      </details>
     </section>
 
     <section id="gateway">
@@ -222,7 +263,7 @@ socks5:
         <div id="lan-tools" hidden>
           <label for="lan-addresses">Точные IPv4, по одному адресу в строке</label>
           <textarea id="lan-addresses" rows="3" maxlength="2048" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="192.168.1.50" aria-describedby="lan-status"></textarea>
-          <button type="button" id="lan-download">Скачать JSON для AmneziaVPN</button>
+          <button class="button primary" type="button" id="lan-download">${icon('download')} Скачать JSON для AmneziaVPN</button>
           <p id="lan-status" role="status"></p>
         </div>
         <ol>
@@ -236,11 +277,46 @@ socks5:
       <p>Сохраните маршруты и DNS рабочего клиента для конкретных разрешённых подсетей и доменов. Проверьте, что LAN, адрес туннельного сервера, Tailscale и NetBird не используют пересекающиеся маршруты. Для NetBird можно выбрать отдельный диапазон по согласованию с администратором до добавления устройств. Оставьте рабочий DNS только для его доменов. Не добавляйте весь <code>100.64.0.0/10</code> или все частные подсети в исключения и не включайте рабочий exit node как универсальный обход. Если два клиента не могут работать вместе, перенесите маршруты на управляемый шлюз или согласуйте поддерживаемую схему с администратором.</p>
       <p class="small"><a href="https://tailscale.com/docs/reference/faq/other-vpns">Tailscale и другие VPN</a> · <a href="https://docs.netbird.io/manage/settings/networks">Диапазон NetBird</a>.</p>
     </section>
+    </article>
   </main>
   <script>
     (() => {
-      if (typeof URL.createObjectURL !== 'function') return;
       const byId = id => document.getElementById(id);
+      const toc = Array.from(document.querySelectorAll('.contents-links a'), link => ({
+        link,
+        section: byId(link.hash.slice(1)),
+      }));
+
+      let activeSection = toc[0];
+
+      function openLinkedDetails() {
+        const target = byId(location.hash.slice(1));
+        if (target instanceof HTMLDetailsElement) target.open = true;
+      }
+
+      function highlightSection() {
+        let current = toc[0];
+        if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+          current = toc.at(-1);
+        } else {
+          for (const item of toc) {
+            if (item.section.getBoundingClientRect().top > innerHeight * .16) break;
+            current = item;
+          }
+        }
+        if (current === activeSection) return;
+        activeSection.link.removeAttribute('aria-current');
+        current.link.setAttribute('aria-current', 'location');
+        activeSection = current;
+      }
+
+      openLinkedDetails();
+      highlightSection();
+      window.addEventListener('hashchange', openLinkedDetails);
+      window.addEventListener('scroll', highlightSection, { passive: true });
+      window.addEventListener('resize', highlightSection);
+
+      if (typeof URL.createObjectURL !== 'function') return;
       const input = byId('lan-addresses');
       const status = byId('lan-status');
       const privateIPv4 = address => {

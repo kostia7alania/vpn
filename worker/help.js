@@ -4,12 +4,12 @@ const forum = 'https://github.com/kostia7alania/vpn/discussions';
 const amneziaForum = 'https://github.com/amnezia-vpn/amnezia-client/discussions';
 
 const topics = [
-  ['troubleshooting', 'help', 'VPN не подключается', 'Импорт ключа и ошибки клиента', 'ошибка интернет клиент запуск amnezia defaultvpn macos windows android ios linux'],
-  ['verify', 'check', 'Проверить соединение', 'IP, DNS и IPv6', 'проверка утечка адрес провайдер блок обход'],
-  ['direct', 'route', 'Прямой выход', 'Исключения для RU-сервисов', 'split tunneling сплит раздельное туннелирование банк госуслуги'],
-  ['strict', 'shield', 'Блокировка без VPN', 'Ручное отключение, сбой и перезапуск', 'kill switch killswitch защита строгий режим firewall'],
-  ['lan', 'device', 'Локальная и рабочая сеть', 'Принтер, NAS и рабочие туннели', 'lan tailscale netbird json'],
-  ['lists', 'list', 'Списки для маршрутизации', 'Источники, даты и форматы', 'ru ip geosite sing-box xray amnezia json'],
+  ['clients/#troubleshooting', 'help', 'VPN не подключается', 'Импорт ключа и ошибки клиента', 'ошибка интернет клиент запуск amnezia defaultvpn macos windows android ios linux'],
+  ['verify/', 'check', 'Проверить соединение', 'IP, DNS и IPv6', 'проверка утечка адрес провайдер блок обход'],
+  ['direct/', 'route', 'Прямой выход', 'Исключения для RU-сервисов', 'split tunneling сплит раздельное туннелирование банк госуслуги'],
+  ['strict/', 'shield', 'Блокировка без VPN', 'Ручное отключение, сбой и перезапуск', 'kill switch killswitch защита строгий режим firewall'],
+  ['lan/', 'device', 'Локальная и рабочая сеть', 'Принтер, NAS и рабочие туннели', 'lan tailscale netbird json'],
+  ['lists/', 'list', 'Списки для маршрутизации', 'Источники, даты и форматы', 'ru ip geosite sing-box xray amnezia json'],
 ];
 
 const promptContext = 'Сначала уточни ОС, её версию, название и версию VPN-клиента. Используй официальную документацию для этой версии. Ключи, токены и личные данные я не отправляю. Объясни команды до запуска и дождись моего согласия перед изменением системы.';
@@ -21,8 +21,8 @@ const prompts = [
   ['Строгая блокировка без VPN', 'Помоги настроить постоянную блокировку прямого выхода на устройстве или шлюзе. Уточни разрешённые подключения и текущие правила. Сначала дай безопасный способ сохранить конфигурацию и вернуть её при потере связи. Проверь браузер и отдельное приложение после ручного отключения, обрыва и перезапуска. Включи проверки DNS, IPv4, IPv6, LAN и рабочих туннелей.'],
 ];
 
-const topicLinks = topics.map(([id, symbol, title, description, keywords]) => `
-        <a class="topic" href="../guide/#${id}" data-keywords="${keywords}">
+const topicLinks = topics.map(([path, symbol, title, description, keywords]) => `
+        <a class="topic" href="../guide/${path}" data-keywords="${keywords}">
           <span class="topic-icon">${icon(symbol)}</span>
           <span><strong>${title}</strong><span class="topic-description">${description}</span></span>
           ${icon('arrow')}

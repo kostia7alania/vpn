@@ -1,6 +1,9 @@
 import { header, icon, shellStyles } from './appearance.js';
-import guide from './guide.js';
+import { guidePages } from './guide.js';
 import help from './help.js';
+
+const staticPages = new Map([...guidePages, ['/help/', help]]);
+export const publicPaths = [...staticPages.keys()];
 
 const releases = 'https://github.com/amnezia-vpn/amnezia-client/releases/latest';
 const mirror = 'https://storage.googleapis.com/amnezia/amnezia.org?m-path=/ru/downloads';
@@ -231,13 +234,13 @@ ${shellStyles}
                 <summary>Требования и другие загрузки</summary>
                 <p id="client-requirement"></p>
                 <p id="installer-alternatives"></p>
-                <p><a href="guide/#clients">Совместимость и инструкции по установке</a></p>
+                <p><a href="guide/clients/">Совместимость и инструкции по установке</a></p>
               </details>
             </li>
             <li id="hysteria-client" hidden>
               <strong>Используйте отдельный клиент Hysteria 2</strong>
               <p class="install-note">Для Windows, macOS и Linux. Нужна проверка отпечатка сертификата из ключа.</p>
-              <a class="button" href="guide/#hysteria">Установка и импорт Hysteria 2</a>
+              <a class="button" href="guide/clients/#hysteria">Установка и импорт Hysteria 2</a>
             </li>
             <li id="connect-profile-step" hidden>
               <div id="selected-profile"></div>
@@ -265,7 +268,7 @@ ${shellStyles}
             <li>Добавьте только согласованные сервисы.</li>
             <li>Проверьте прямой выход для исключения и VPN для обычного сайта.</li>
           </ol>
-          <a class="button primary" id="direct-link" href="guide/#direct">${icon('route')} Настроить прямой выход</a>
+          <a class="button primary" id="direct-link" href="guide/direct/">${icon('route')} Настроить прямой выход</a>
           <button class="button primary" id="select-russia" type="button" hidden>Выбрать профиль «Россия»</button>
           <details class="separated" id="how">
             <summary>Чем отличаются три маршрута?</summary>
@@ -280,12 +283,12 @@ ${shellStyles}
         <div class="action" id="strict" hidden>
           <h3>Блокировка выхода без VPN</h3>
           <p id="strict-intro"></p>
-          <a class="button primary" id="strict-link" href="guide/#strict">${icon('shield')} Как включить защиту</a>
+          <a class="button primary" id="strict-link" href="guide/strict/">${icon('shield')} Как включить защиту</a>
           <details class="separated">
             <summary>Как проверить защиту?</summary>
             <p id="strict-desktop-note" hidden>Штатный KillSwitch Amnezia снимает блокировку при ручном отключении.</p>
             <p>На устройстве или шлюзе проверьте ручное отключение, обрыв VPN и перезапуск. В каждом случае обычный интернет должен блокироваться, а согласованные исключения работать по своим правилам.</p>
-            <p><a href="guide/#verify">Проверка маршрутов, DNS и IPv6</a></p>
+            <p><a href="guide/verify/">Проверка маршрутов, DNS и IPv6</a></p>
           </details>
         </div>
       </section>
@@ -293,13 +296,13 @@ ${shellStyles}
 
     <section class="fallback" id="profile-bank" aria-labelledby="fallback-title">
       <h2 id="fallback-title">Профили подключения</h2>
-      <p>В РФ начните с «Авто», за границей с VLESS-профиля «Сингапур напрямую». <a href="guide/#clients">Установите клиент для своего устройства</a>, откройте ключ и добавьте его в приложении.</p>
+      <p>В РФ начните с «Авто», за границей с VLESS-профиля «Сингапур напрямую». <a href="guide/clients/">Установите клиент для своего устройства</a>, откройте ключ и добавьте его в приложении.</p>
 __PROFILE_CARDS__
     </section>
 
     <nav class="help" aria-label="Другие инструкции">
       <a href="help/">${icon('help')} Помощь с подключением</a>
-      <a id="lan" href="guide/#lan">${icon('device')} Локальные устройства</a>
+      <a id="lan" href="guide/lan/">${icon('device')} Локальные устройства</a>
       <a href="help/#forum">${icon('chat')} Форум</a>
     </nav>
   </main>
@@ -421,14 +424,14 @@ __PROFILE_CARDS__
             'Этот сценарий предназначен для подключения через своего провайдера в РФ. Укажите, где вы.';
           byId('direct-steps').hidden = region !== 'ru';
           byId('direct-link').hidden = region !== 'ru';
-          byId('direct-link').href = 'guide/#direct-' + platform;
+          byId('direct-link').href = 'guide/direct/#direct-' + platform;
           byId('select-russia').hidden = region !== 'abroad';
         }
 
         if (scenario === 'strict') {
           byId('strict-intro').textContent = strictHints[platform];
           byId('strict-desktop-note').hidden = !desktop;
-          byId('strict-link').href = 'guide/#strict-' + platform;
+          byId('strict-link').href = 'guide/strict/#strict-' + platform;
         }
 
         if (announce) {
@@ -576,10 +579,12 @@ export default {
       return new Response('User-agent: *\nAllow: /\n', { headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });
     }
     if (path === '/favicon.ico') return new Response(null, { status: 204, headers: HEADERS });
-    if (path === '/guide') return new Response(null, { status: 308, headers: { ...HEADERS, Location: '/guide/' } });
-    if (path === '/guide/') return new Response(guide, { headers: HTML_HEADERS });
-    if (path === '/help') return new Response(null, { status: 308, headers: { ...HEADERS, Location: '/help/' } });
-    if (path === '/help/') return new Response(help, { headers: HTML_HEADERS });
+    const canonical = path.endsWith('/') ? path : path + '/';
+    const staticPage = staticPages.get(canonical);
+    if (staticPage) {
+      if (path !== canonical) return new Response(null, { status: 308, headers: { ...HEADERS, Location: canonical } });
+      return new Response(staticPage, { headers: HTML_HEADERS });
+    }
     if (path !== '/') return new Response('Not found', { status: 404, headers: HEADERS });
     if (profiles.some(profile => !env[profile.secret])) {
       return new Response('Страница готовится. Попробуйте позже.', { status: 503, headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });

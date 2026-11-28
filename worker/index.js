@@ -1,3 +1,4 @@
+import { header, icon, shellStyles } from './appearance.js';
 import guide from './guide.js';
 
 const releases = 'https://github.com/amnezia-vpn/amnezia-client/releases/latest';
@@ -33,83 +34,97 @@ const PAGE = String.raw`<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#141417">
+  <meta name="theme-color" content="#eef3ee">
   <title>Подключение к VPN</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #141417;
-      --panel: #1e1d22;
-      --action: #242024;
-      --line: #46434a;
-      --ink: #f6f2ee;
-      --muted: #c9c0bf;
-      --accent: #ffbc83;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; color: var(--ink); background: var(--bg); font: 1rem/1.5 system-ui, sans-serif; }
-    [hidden] { display: none !important; }
-    a { color: var(--accent); text-underline-offset: .24em; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+${shellStyles}
     h1, h2, h3, p { margin: 0; }
-    .wrap { width: min(1136px, calc(100% - 48px)); margin-inline: auto; }
-    .top { border-bottom: 1px solid var(--line); }
-    .top-inner, .footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; }
-    .top-inner { min-height: 60px; padding-block: 8px; }
-    .top a { display: inline-flex; align-items: center; min-height: 44px; }
-    .brand { color: var(--ink); font-weight: 720; text-decoration: none; letter-spacing: -.02em; }
-    .hero { padding-block: clamp(28px, 5vw, 58px) 26px; }
-    h1 { font-size: clamp(2.125rem, 1.35rem + 3.6vw, 3.7rem); line-height: 1.05; letter-spacing: -.045em; }
-    .hero p { margin-top: 10px; color: var(--muted); }
-    .setup { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
-    .step { min-width: 0; padding: clamp(16px, 2.4vw, 27px); }
+    .hero { display: grid; gap: 22px; align-items: center; padding-block: 26px; }
+    .hero h1 { max-width: 12ch; font-size: clamp(2.45rem, 2rem + 3.1vw, 4.55rem); line-height: 1; letter-spacing: -.065em; font-weight: 760; }
+    .hero p { max-width: 34ch; margin-top: 11px; color: var(--muted); }
+    .route-map {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      padding: clamp(16px, 3vw, 24px);
+      border-radius: 17px;
+      border: 1px solid #244a40;
+      color: #e9fcf2;
+      background: var(--deep);
+      overflow: hidden;
+    }
+    .route-map::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse at 68% 90%, #2a6d57 0%, transparent 68%),
+        radial-gradient(circle, #79d4ad50 1px, transparent 1.5px) 0 0 / 17px 17px;
+      opacity: .75;
+    }
+    .route-map figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: .84rem; font-weight: 680; }
+    #route-caption { color: #b5dfcc; font-weight: 550; }
+    .route-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr); align-items: start; margin-top: 18px; }
+    .route-node { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: .79rem; font-weight: 610; line-height: 1.25; }
+    .route-symbol { display: grid; place-items: center; width: clamp(43px, 5vw, 68px); aspect-ratio: 1; border: 1px solid #72aa94; border-radius: 15px; color: var(--mint); background: #173c33; }
+    .route-symbol > span { display: grid; place-items: center; width: 100%; height: 100%; }
+    .route-symbol .icon { width: 54%; height: 54%; }
+    .route-node:nth-child(3) .route-symbol { color: var(--deep); border-color: var(--mint); background: var(--mint); box-shadow: 0 0 20px #a4f3cf45; }
+    .route-wire { position: relative; align-self: start; margin-top: calc(clamp(43px, 5vw, 68px) / 2); border-top: 1px solid #8ed6b7; }
+    .route-wire::after { content: ""; position: absolute; right: 0; top: -4px; width: 7px; height: 7px; border-top: 1px solid #8ed6b7; border-right: 1px solid #8ed6b7; transform: rotate(45deg); }
+    .route-map[data-route=strict] .route-wire:nth-child(4) { border-top-style: dashed; opacity: .56; }
+    .route-map[data-route=strict] .route-node:last-child .route-symbol { color: #f7d1ad; border-color: #b58260; }
+
+    .setup { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 9px 24px #18382a0b; }
+    .step { min-width: 0; padding: clamp(16px, 2.35vw, 27px); }
     .step + .step { border-top: 1px solid var(--line); }
-    .step:last-child { border-radius: 0 0 15px 15px; background: var(--action); }
-    .step-title { display: flex; align-items: first baseline; gap: 10px; margin-bottom: 16px; font-size: 1.125rem; font-weight: 720; letter-spacing: -.018em; }
+    .step:last-child { border-radius: 0 0 15px 15px; background: #f3f8f3; }
+    .step-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--ink); font-size: 1.12rem; font-weight: 740; letter-spacing: -.021em; }
+    .step-title .icon { margin-inline-start: auto; color: var(--accent); }
     #action-title { scroll-margin-top: 16px; }
-    .step-number { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .step-number { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: 7px; color: var(--accent); background: var(--selection); font-size: .82rem; font-variant-numeric: tabular-nums; }
     fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-    fieldset + fieldset { margin-top: 16px; }
-    legend, .field-label { margin: 0 0 5px; padding: 0; font-size: .9rem; font-weight: 650; color: var(--muted); }
+    fieldset + fieldset { margin-top: 12px; }
+    legend, .field-label { margin: 0 0 5px; padding: 0; font-size: .84rem; font-weight: 640; color: var(--muted); }
     .choices { display: grid; gap: 4px; }
     .device-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .choice { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 9px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: .94rem; line-height: 1.3; }
-    .choice:hover { background: #ffffff0a; }
-    .choice:has(input:checked) { border-color: #936d51; background: #ffbc830d; }
-    input[type=radio] { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
-    .action h3 { font-size: 1.24rem; letter-spacing: -.02em; }
-    .action > p, .install-note, .profile p, details p { margin-block: 6px 10px; color: var(--muted); font-size: .95rem; }
-    .steps { display: grid; gap: 13px; margin-block: 0; padding-inline-start: 1.4em; }
-    .steps li::marker { color: var(--accent); font-size: .88em; font-weight: 700; }
-    .action .steps { margin-block: 12px 16px; }
-    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 13px; border: 1px solid #a77a58; border-radius: 8px; color: var(--ink); background: transparent; font: inherit; font-size: .95rem; font-weight: 675; text-decoration: none; cursor: pointer; }
-    .button:hover { background: #ffffff0e; }
-    .primary { background: var(--accent); color: #27180e; border-color: transparent; }
-    .primary:hover { background: #ffd2ad; }
+    .choice { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 9px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.25; }
+    .choice:hover { background: #edf4ee; }
+    .choice:has(input:checked) { border-color: #83b699; background: var(--selection); color: #084f3b; font-weight: 655; }
+    input[type=radio] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .action > h3 { font-size: 1.26rem; letter-spacing: -.025em; }
+    .action > p, .install-note, .profile p, details p { margin-block: 6px 10px; color: var(--muted); font-size: .93rem; }
+    .action .next-choice { padding: 10px 12px; border-inline-start: 2px solid #74a893; background: #e8f2eb; }
+    .steps { display: grid; gap: 12px; margin: 0; padding-inline-start: 1.4em; }
+    .steps li::marker { color: var(--accent); font-size: .83em; font-weight: 740; }
+    .action .steps { margin-block: 7px 13px; }
+    .connection > li:not([hidden]) ~ li { padding-top: 11px; border-top: 1px solid var(--line); }
+    .connection > li > strong { display: block; margin-bottom: 7px; }
+    .connection .profile h3 { font-size: 1.08rem; line-height: 1.3; letter-spacing: -.025em; }
+    .connection .button + details { margin-top: 2px; }
     .profile { min-width: 0; }
-    .protocol { margin-left: .45em; color: var(--muted); font-size: .8rem; font-weight: 500; letter-spacing: normal; white-space: nowrap; }
+    .protocol { display: inline-block; margin-left: .5em; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: var(--surface); font-size: .71rem; font-weight: 650; letter-spacing: 0; white-space: nowrap; }
     .profile-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
-    .copy-status { color: #f7d5b7; font-size: .86rem; }
-    details { margin-top: 4px; }
-    summary { min-height: 44px; padding-block: 10px; color: var(--accent); cursor: pointer; font-size: .92rem; }
-    details + details { border-top: 1px solid var(--line); }
-    .key textarea, select { display: block; width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); }
+    .copy-status { color: var(--accent); font-size: .86rem; }
+    .key textarea, select { display: block; width: 100%; padding: 9px; border: 1px solid #9bb7a9; border-radius: 7px; background: var(--surface); color: var(--ink); }
     .key textarea { margin-block: 1px 8px; resize: vertical; font: .83rem/1.45 ui-monospace, monospace; }
     select { min-height: 44px; margin-bottom: 11px; font: inherit; }
-    .separated { margin-top: 12px; border-top: 1px solid var(--line); }
+    .separated { margin-top: 10px; border-top: 1px solid var(--line); }
     .routes { margin-block: 2px 14px; font-size: .92rem; }
     .routes dt { margin-top: 8px; font-weight: 680; }
     .routes dd { margin: 1px 0 0; color: var(--muted); }
-    .help { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-block: 12px 28px; }
-    .help a { display: inline-flex; align-items: center; min-height: 44px; }
-    .jump { display: inline-flex; align-items: center; min-height: 44px; margin-top: 5px; }
-    .footer { padding-block: 15px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+    .help { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-block: 8px 14px; }
+    .help a, .jump { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: .89rem; font-weight: 620; }
+    .jump { margin-top: 3px; }
+    .footer { padding-block: 15px 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
     .build { display: flex; flex-wrap: wrap; gap: 4px 12px; }
     .fallback h2 { margin-block: 12px; }
     .fallback .profile { padding: 12px 0; border-top: 1px solid var(--line); }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     @media (min-width: 54rem) {
-      .setup { grid-template-columns: minmax(0, .86fr) minmax(0, 1.26fr) minmax(0, 2.05fr); }
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 35px; padding-block: 36px 28px; }
+      .route-flow { margin-block: 23px 5px; }
+      .setup { grid-template-columns: minmax(0, .82fr) minmax(0, 1.13fr) minmax(0, 1.9fr); }
       .step + .step { border-top: 0; border-left: 1px solid var(--line); }
       .step:last-child { border-radius: 0 15px 15px 0; }
       .device-choices { grid-template-columns: minmax(0, 1fr); }
@@ -119,28 +134,52 @@ const PAGE = String.raw`<!doctype html>
       .region-choices { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
     }
     @media (max-width: 36rem) {
-      .wrap { width: calc(100% - 28px); }
-      .hero { padding-block: 24px 20px; }
-      .step-title { margin-bottom: 12px; }
+      .hero { gap: 15px; padding-block: 22px 16px; }
+      .hero h1 { max-width: none; }
+      .hero p { margin-top: 7px; }
+      .step-title { margin-bottom: 9px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .choice { transition: background-color .19s ease, color .19s ease, border-color .19s ease; }
+      .route-symbol, .route-wire { transition: background-color .24s ease, border-color .24s ease, color .24s ease, opacity .24s ease; }
     }
   </style>
 </head>
 <body>
-  <header class="top">
-    <div class="wrap top-inner">
-      <a class="brand" href="./">Настройка VPN</a>
-      <a href="guide/">Документация</a>
-    </div>
-  </header>
+  ${header()}
   <main class="wrap">
     <div class="hero">
-      <h1>Подключите VPN</h1>
-      <p>Выберите устройство и задачу, чтобы увидеть следующие шаги.</p>
+      <div>
+        <h1>Подключение к&nbsp;VPN</h1>
+        <p>Выберите устройство и сценарий.</p>
+      </div>
+      <figure class="route-map" id="route-map" data-route="connect">
+        <figcaption>Схема маршрута <span id="route-caption">При подключении</span></figcaption>
+        <div class="route-flow">
+          <div class="route-node"><span class="route-symbol">${icon('device')}</span><span>Устройство</span></div>
+          <span class="route-wire" aria-hidden="true"></span>
+          <div class="route-node">
+            <span class="route-symbol">
+              <span id="route-tunnel">${icon('shield')}</span>
+              <span id="route-provider" hidden>${icon('route')}</span>
+            </span>
+            <span id="route-middle">VPN</span>
+          </div>
+          <span class="route-wire" aria-hidden="true"></span>
+          <div class="route-node">
+            <span class="route-symbol">
+              <span id="route-open">${icon('globe')}</span>
+              <span id="route-closed" hidden>${icon('lock')}</span>
+            </span>
+            <span id="route-end">Интернет</span>
+          </div>
+        </div>
+      </figure>
     </div>
 
     <div class="setup" id="start" hidden>
       <section class="step" aria-labelledby="device-title">
-        <h2 class="step-title" id="device-title"><span class="step-number">1.</span> Устройство</h2>
+        <h2 class="step-title" id="device-title"><span class="step-number">1</span> Устройство ${icon('device')}</h2>
         <fieldset>
           <legend class="sr-only">Устройство</legend>
           <div class="choices device-choices">__PLATFORM_CHOICES__</div>
@@ -148,7 +187,7 @@ const PAGE = String.raw`<!doctype html>
       </section>
 
       <section class="step" aria-labelledby="situation-title">
-        <h2 class="step-title" id="situation-title"><span class="step-number">2.</span> Ситуация</h2>
+        <h2 class="step-title" id="situation-title"><span class="step-number">2</span> Сценарий ${icon('route')}</h2>
         <fieldset>
           <legend>Где вы?</legend>
           <div class="choices region-choices">
@@ -160,26 +199,25 @@ const PAGE = String.raw`<!doctype html>
           <legend>Что нужно сделать?</legend>
           <div class="choices">
             <label class="choice"><input type="radio" name="scenario" value="connect" checked> Подключиться к VPN</label>
-            <label class="choice"><input type="radio" name="scenario" value="direct"> Открывать российские сервисы напрямую</label>
+            <label class="choice"><input type="radio" name="scenario" value="direct"> Прямой выход для RU-сервисов</label>
             <label class="choice"><input type="radio" name="scenario" value="strict"> Запретить выход без VPN</label>
           </div>
         </fieldset>
-        <a class="jump" href="#action-title">К шагу 3</a>
+        <a class="jump" href="#action-title">К инструкции ${icon('arrow')}</a>
       </section>
 
       <section class="step" aria-labelledby="action-title">
-        <h2 class="step-title" id="action-title" tabindex="-1"><span class="step-number">3.</span> Что делать</h2>
+        <h2 class="step-title" id="action-title" tabindex="-1"><span class="step-number">3</span> Что делать ${icon('list')}</h2>
         <p id="selection-status" class="sr-only" role="status"></p>
-        <p id="choose-platform">Выберите свое устройство.</p>
+        <p id="choose-platform">Выберите устройство, чтобы открыть инструкцию.</p>
         <div class="action" id="connect" hidden>
-          <p id="choose-region">Укажите, где вы. Подберём стартовый профиль.</p>
-          <ol class="steps" id="connect-steps" hidden>
+          <ol class="steps connection" id="connect-steps">
             <li id="vless-client">
               <strong>Установите <span id="client-name"></span></strong>
-              <p class="install-note" id="client-requirement"></p>
-              <a class="button" id="client-link" target="_blank" rel="noopener noreferrer"></a>
+              <a class="button" id="client-link" target="_blank" rel="noopener noreferrer">${icon('download')} <span></span></a>
               <details>
-                <summary>Другие варианты установки</summary>
+                <summary>Требования и другие загрузки</summary>
+                <p id="client-requirement"></p>
                 <p id="installer-alternatives"></p>
                 <p><a href="guide/#clients">Совместимость и инструкции по установке</a></p>
               </details>
@@ -189,16 +227,17 @@ const PAGE = String.raw`<!doctype html>
               <p class="install-note">Для Windows, macOS и Linux. Нужна проверка отпечатка сертификата из ключа.</p>
               <a class="button" href="guide/#hysteria">Установка и импорт Hysteria 2</a>
             </li>
-            <li>
+            <li id="connect-profile-step" hidden>
               <div id="selected-profile"></div>
               <p class="install-note" id="import-hint"></p>
             </li>
-            <li>
+            <li id="connect-check-step" hidden>
               <strong>Проверьте подключение</strong>
               <p class="install-note" id="ip-hint"></p>
-              <a class="button" href="${ipCheck}" target="_blank" rel="noopener noreferrer">Проверить IP</a>
+              <a class="button" href="${ipCheck}" target="_blank" rel="noopener noreferrer">${icon('check')} Проверить IP</a>
             </li>
           </ol>
+          <p class="next-choice" id="choose-region">Выберите регион для ключа подключения.</p>
           <details class="separated" id="profiles">
             <summary>Другие профили</summary>
             <label class="field-label" for="profile-choice">Выберите профиль</label>
@@ -211,11 +250,10 @@ const PAGE = String.raw`<!doctype html>
           <h3>Выход через своего провайдера</h3>
           <p id="direct-intro"></p>
           <ol class="steps" id="direct-steps">
-            <li>Возьмите согласованный список сервисов. Пока список не согласован, оставьте прямой выход закрытым.</li>
-            <li>Откройте инструкцию для вашего устройства и настройте только эти исключения.</li>
-            <li>Проверьте маршрут до одного исключения и до обычного сайта. Обычный сайт по-прежнему должен идти через VPN.</li>
+            <li>Добавьте только согласованные сервисы.</li>
+            <li>Проверьте прямой выход для исключения и VPN для обычного сайта.</li>
           </ol>
-          <a class="button primary" id="direct-link" href="guide/#direct">Настроить прямой выход</a>
+          <a class="button primary" id="direct-link" href="guide/#direct">${icon('route')} Настроить прямой выход</a>
           <button class="button primary" id="select-russia" type="button" hidden>Выбрать профиль «Россия»</button>
           <details class="separated" id="how">
             <summary>Чем отличаются три маршрута?</summary>
@@ -230,9 +268,10 @@ const PAGE = String.raw`<!doctype html>
         <div class="action" id="strict" hidden>
           <h3>Блокировка выхода без VPN</h3>
           <p id="strict-intro"></p>
-          <a class="button primary" id="strict-link" href="guide/#strict">Как включить защиту</a>
+          <a class="button primary" id="strict-link" href="guide/#strict">${icon('shield')} Как включить защиту</a>
           <details class="separated">
             <summary>Как проверить защиту?</summary>
+            <p id="strict-desktop-note" hidden>Штатный KillSwitch Amnezia снимает блокировку при ручном отключении.</p>
             <p>На устройстве или шлюзе проверьте ручное отключение, обрыв VPN и перезапуск. В каждом случае обычный интернет должен блокироваться, а согласованные исключения работать по своим правилам.</p>
             <p><a href="guide/#verify">Проверка маршрутов, DNS и IPv6</a></p>
           </details>
@@ -247,8 +286,8 @@ __PROFILE_CARDS__
     </section>
 
     <nav class="help" aria-label="Другие инструкции">
-      <a href="guide/#troubleshooting">Не получается подключиться</a>
-      <a id="lan" href="guide/#lan">Локальные устройства</a>
+      <a href="guide/#troubleshooting">${icon('help')} Не получается подключиться</a>
+      <a id="lan" href="guide/#lan">${icon('device')} Локальные устройства</a>
     </nav>
   </main>
   <footer class="wrap footer">__BUILD_LABEL__</footer>
@@ -265,13 +304,13 @@ __PROFILE_CARDS__
       const cards = new Map(Array.from(profileBank.querySelectorAll('[data-profile]'), card => [card.dataset.profile, card]));
       const scenarios = ['connect', 'direct', 'strict'];
       const defaultProfile = { ru: 'auto', abroad: 'direct_sg' };
-      const amneziaImport = 'В приложении нажмите «+», вставьте ключ, продолжите и нажмите «Подключиться».';
+      const amneziaImport = 'В приложении нажмите «+», вставьте ключ и подключитесь.';
       const strictHints = {
-        windows: 'Настройте постоянные исходящие правила Windows Firewall или используйте защищённый шлюз. Обычный KillSwitch Amnezia не блокирует выход после ручного отключения.',
-        macos: 'Используйте защищённый шлюз или исходящий фильтр PF под управлением администратора. Обычный KillSwitch Amnezia не блокирует выход после ручного отключения.',
-        linux: 'Сделайте постоянный фильтр nftables на устройстве или настройте защищённый шлюз. Обычный KillSwitch Amnezia не блокирует выход после ручного отключения.',
-        android: 'Включите системные «Постоянная VPN» и «Блокировать соединения без VPN». Если нужны прямые исключения или рабочий туннель в том же профиле Android, настройте шлюз.',
-        ios: 'Используйте защищённый шлюз. Системный Always On VPN требует управляемого IKEv2-подключения.',
+        windows: 'Настройте исходящие правила Windows Firewall или защищённый шлюз.',
+        macos: 'Настройте защищённый шлюз или исходящий фильтр PF.',
+        linux: 'Настройте постоянный фильтр nftables или защищённый шлюз.',
+        android: 'Включите «Постоянная VPN» и «Блокировать соединения без VPN».',
+        ios: 'Используйте защищённый шлюз. Для Always On VPN нужен управляемый IKEv2.',
       };
       const directHints = {
         windows: 'Для VLESS проверьте маршруты на своей версии AmneziaVPN. Для списка по доменам используйте шлюз.',
@@ -282,6 +321,8 @@ __PROFILE_CARDS__
       };
       let profileOverride = '';
       let updateId = 0;
+      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+      let outputAnimation;
 
       function checked(name) {
         return start.querySelector('input[name=' + name + ']:checked')?.value;
@@ -293,6 +334,19 @@ __PROFILE_CARDS__
           card.querySelector('.copy-status').textContent = '';
           card.querySelector('.key').open = false;
         }
+      }
+
+      function renderRoute(scenario, region) {
+        const direct = scenario === 'direct';
+        const strict = scenario === 'strict';
+        byId('route-map').dataset.route = scenario;
+        byId('route-caption').textContent = strict ? 'После настройки защиты' : direct ? 'Прямой маршрут' : 'При подключении';
+        byId('route-middle').textContent = strict ? 'Без VPN' : direct ? 'Провайдер' : 'VPN';
+        byId('route-end').textContent = strict ? 'Выход закрыт' : direct && region === 'ru' ? 'Сервисы из списка' : 'Интернет';
+        byId('route-tunnel').hidden = direct;
+        byId('route-provider').hidden = !direct;
+        byId('route-open').hidden = strict;
+        byId('route-closed').hidden = !strict;
       }
 
       function render({ announce = false } = {}) {
@@ -308,11 +362,13 @@ __PROFILE_CARDS__
 
         byId('choose-platform').hidden = !!platform;
         for (const mode of scenarios) byId(mode).hidden = !platform || scenario !== mode;
+        renderRoute(scenario, region);
         if (!platform) return;
 
         if (scenario === 'connect') {
           byId('choose-region').hidden = !!profile;
-          byId('connect-steps').hidden = !profile;
+          byId('connect-profile-step').hidden = !profile;
+          byId('connect-check-step').hidden = !profile;
           byId('vless-client').hidden = isHysteria;
           byId('hysteria-client').hidden = !isHysteria;
           select.value = profile || '';
@@ -323,7 +379,7 @@ __PROFILE_CARDS__
           const link = byId('client-link');
           const russianStore = region === 'ru' && option.ruDownload;
           link.href = russianStore || option.download;
-          link.textContent = option.label;
+          link.querySelector('span').textContent = option.label;
           const alternative = byId('installer-alternatives');
           const helper = document.createElement('a');
           if (platform === 'ios') {
@@ -342,7 +398,7 @@ __PROFILE_CARDS__
           byId('import-hint').textContent = isHysteria ? 'Скопируйте ключ целиком и перенесите его в конфигурацию клиента по инструкции выше.' : amneziaImport;
           byId('ip-hint').textContent = isHysteria
             ? 'Откройте проверку в браузере с настроенным прокси Hysteria. Сравните IP с обычным подключением.'
-            : 'Сравните IP и провайдера до и после подключения. Так вы проверите маршрут браузера. Затем откройте нужный сервис.';
+            : 'Сравните IP до и после подключения. Затем откройте нужный сервис.';
         }
 
         if (scenario === 'direct') {
@@ -357,6 +413,7 @@ __PROFILE_CARDS__
 
         if (scenario === 'strict') {
           byId('strict-intro').textContent = strictHints[platform];
+          byId('strict-desktop-note').hidden = !desktop;
           byId('strict-link').href = 'guide/#strict-' + platform;
         }
 
@@ -365,6 +422,13 @@ __PROFILE_CARDS__
             ? (profile ? cards.get(profile).querySelector('h3').textContent.trim() : 'Укажите, где вы')
             : byId(scenario).querySelector('h3').textContent;
           byId('selection-status').textContent = platforms[platform].name + '. ' + heading;
+          outputAnimation?.cancel();
+          if (motion.matches) {
+            outputAnimation = byId(scenario).animate(
+              [{ opacity: .52, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 220, easing: 'cubic-bezier(.2,.7,.3,1)' }
+            );
+          }
         }
       }
 
@@ -449,7 +513,7 @@ function renderProfile({ id, title, protocol = 'VLESS', description }, value) {
             <h3>${title}<span class="protocol"> ${protocol}</span></h3>
             <p>${description}</p>
             <div class="profile-controls">
-              <button class="button primary copy" type="button" hidden>Скопировать ключ</button>
+              <button class="button primary copy" type="button" hidden>${icon('copy')} Скопировать ключ</button>
               <span class="copy-status" role="status"></span>
             </div>
             <details class="key">

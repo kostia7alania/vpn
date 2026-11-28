@@ -85,8 +85,7 @@ const navigation = [
   ['help', 'help/', 'Помощь', 'help'],
 ];
 
-export function header(page = 'setup') {
-  const base = page === 'setup' ? '' : '../';
+export function header(page = 'setup', base = page === 'setup' ? '' : '../') {
   const links = navigation.map(([id, path, label, symbol]) =>
     `<a class="top-link" href="${base + path || './'}"${page === id ? ' aria-current="page"' : ''}>${icon(symbol)} ${label}</a>`
   ).join('\n        ');

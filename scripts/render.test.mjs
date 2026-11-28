@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
 const script = fileURLToPath(new URL('./render.mjs', import.meta.url));
+const guideTopics = ['clients', 'direct', 'lists', 'strict', 'gateway', 'verify', 'lan'];
 const profiles = {
   VPN_AUTO: 'vless://00000000-0000-4000-8000-000000000001@fixture.invalid:443?security=reality&note=<fixture>',
   VPN_CASCADE_SG: 'vless://00000000-0000-4000-8000-000000000002@fixture.invalid:443',
@@ -31,32 +32,46 @@ test('Pages build emits the six profiles and public guides without profile value
     readFile(join(cwd, '_site/guide/index.html'), 'utf8'),
     readFile(join(cwd, '_site/help/index.html'), 'utf8'),
   ]);
+  const articles = new Map(await Promise.all(guideTopics.map(async topic => [
+    topic, await readFile(join(cwd, '_site/guide', topic, 'index.html'), 'utf8'),
+  ])));
+  const documents = new Map([
+    ['/vpn/', page],
+    ['/vpn/guide/', guide],
+    ['/vpn/help/', help],
+    ...[...articles].map(([topic, html]) => ['/vpn/guide/' + topic + '/', html]),
+  ]);
 
   assert.equal([...page.matchAll(/data-profile="/g)].length, 6);
   assert.match(page, /Версия 123\.1/);
   for (const value of Object.values(profiles)) {
     assert.ok(page.includes(value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')));
-    assert.ok(!guide.includes(value));
-    assert.ok(!help.includes(value));
   }
   assert.doesNotMatch(page, /<fixture>/);
-  assert.doesNotMatch(guide, /fixture\.invalid/);
-  assert.doesNotMatch(help, /fixture\.invalid/);
   assert.match(page, /href="guide\//);
   assert.match(guide, /href="\.\.\//);
   assert.match(help, /https:\/\/github\.com\/kostia7alania\/vpn\/discussions/);
-  for (const [, section] of help.matchAll(/href="\.\.\/guide\/#([a-z-]+)"/g)) {
-    assert.ok(guide.includes('id="' + section + '"'));
-  }
   for (const platform of ['windows', 'macos', 'android', 'ios', 'linux']) {
     for (const mode of ['direct', 'strict']) {
-      assert.ok(guide.includes('id="' + mode + '-' + platform + '"'));
+      const id = mode + '-' + platform;
+      assert.ok(articles.get(mode).includes('id="' + id + '"'));
+      assert.ok(guide.includes('"' + id + '":"' + mode + '/#' + id + '"'));
     }
   }
-  for (const html of [page, guide, help]) {
+  for (const [path, html] of documents) {
+    if (path !== '/vpn/') assert.doesNotMatch(html, /fixture\.invalid/);
     assert.doesNotMatch(html, /__[A-Z_]+__/);
     assert.match(html, /<meta name="color-scheme" content="dark">/);
     for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(source);
+    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+      const url = new URL(href, 'https://example.invalid' + path);
+      if (url.origin !== 'https://example.invalid') continue;
+      const target = documents.get(url.pathname);
+      assert.ok(target, path + ' links to a missing page: ' + href);
+      if (url.hash) {
+        assert.ok(target.includes('id="' + url.hash.slice(1) + '"'), path + ' links to a missing anchor: ' + href);
+      }
+    }
   }
 });
 

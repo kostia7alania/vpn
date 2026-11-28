@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import site from '../worker/index.js';
 
 const env = {
@@ -9,12 +10,15 @@ const env = {
 
 const page = await site.fetch(new Request('https://example.invalid/'), env);
 if (page.status !== 200) throw new Error('All six profile secrets must be configured before building the page.');
-const guide = await site.fetch(new Request('https://example.invalid/guide/'), env);
-if (guide.status !== 200) throw new Error('Could not build the guide.');
 
-await mkdir('_site/guide', { recursive: true });
-await Promise.all([
-  writeFile('_site/index.html', await page.text(), { mode: 0o600 }),
-  writeFile('_site/guide/index.html', await guide.text(), { mode: 0o600 }),
-]);
+const files = [['_site/index.html', await page.text()]];
+for (const section of ['guide', 'help']) {
+  const response = await site.fetch(new Request('https://example.invalid/' + section + '/'), env);
+  if (!response.ok) throw new Error('Could not build /' + section + '/.');
+  files.push(['_site/' + section + '/index.html', await response.text()]);
+}
+await Promise.all(files.map(async ([path, html]) => {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, html, { mode: 0o600 });
+}));
 console.log('Pages built.');

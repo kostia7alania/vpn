@@ -17,7 +17,7 @@ const profiles = {
   VPN_HYSTERIA: 'hysteria2://fixture@fixture.invalid:443?pinSHA256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
 };
 
-test('Pages build emits the six profiles and a guide without profile values', async t => {
+test('Pages build emits the six profiles and public guides without profile values', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'vpn-pages-test-'));
   t.after(() => rm(cwd, { recursive: true, force: true }));
 
@@ -26,9 +26,10 @@ test('Pages build emits the six profiles and a guide without profile values', as
     env: { ...profiles, GITHUB_RUN_NUMBER: '123', GITHUB_RUN_ATTEMPT: '1' },
     stdio: 'pipe',
   });
-  const [page, guide] = await Promise.all([
+  const [page, guide, help] = await Promise.all([
     readFile(join(cwd, '_site/index.html'), 'utf8'),
     readFile(join(cwd, '_site/guide/index.html'), 'utf8'),
+    readFile(join(cwd, '_site/help/index.html'), 'utf8'),
   ]);
 
   assert.equal([...page.matchAll(/data-profile="/g)].length, 6);
@@ -36,18 +37,25 @@ test('Pages build emits the six profiles and a guide without profile values', as
   for (const value of Object.values(profiles)) {
     assert.ok(page.includes(value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')));
     assert.ok(!guide.includes(value));
+    assert.ok(!help.includes(value));
   }
   assert.doesNotMatch(page, /<fixture>/);
   assert.doesNotMatch(guide, /fixture\.invalid/);
+  assert.doesNotMatch(help, /fixture\.invalid/);
   assert.match(page, /href="guide\//);
   assert.match(guide, /href="\.\.\//);
+  assert.match(help, /https:\/\/github\.com\/kostia7alania\/vpn\/discussions/);
+  for (const [, section] of help.matchAll(/href="\.\.\/guide\/#([a-z-]+)"/g)) {
+    assert.ok(guide.includes('id="' + section + '"'));
+  }
   for (const platform of ['windows', 'macos', 'android', 'ios', 'linux']) {
     for (const mode of ['direct', 'strict']) {
       assert.ok(guide.includes('id="' + mode + '-' + platform + '"'));
     }
   }
-  for (const html of [page, guide]) {
+  for (const html of [page, guide, help]) {
     assert.doesNotMatch(html, /__[A-Z_]+__/);
+    assert.match(html, /<meta name="color-scheme" content="dark">/);
     for (const [, source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Script(source);
   }
 });
@@ -61,4 +69,5 @@ test('Pages build fails before writing HTML if a profile is missing', async t =>
   }), /All six profile secrets must be configured/);
   await assert.rejects(readFile(join(cwd, '_site/index.html')), { code: 'ENOENT' });
   await assert.rejects(readFile(join(cwd, '_site/guide/index.html')), { code: 'ENOENT' });
+  await assert.rejects(readFile(join(cwd, '_site/help/index.html')), { code: 'ENOENT' });
 });

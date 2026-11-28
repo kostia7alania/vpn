@@ -1,5 +1,6 @@
 import { header, icon, shellStyles } from './appearance.js';
 import guide from './guide.js';
+import help from './help.js';
 
 const releases = 'https://github.com/amnezia-vpn/amnezia-client/releases/latest';
 const mirror = 'https://storage.googleapis.com/amnezia/amnezia.org?m-path=/ru/downloads';
@@ -34,21 +35,23 @@ const PAGE = String.raw`<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#eef3ee">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101418">
   <title>Подключение к VPN</title>
   <style>
 ${shellStyles}
     h1, h2, h3, p { margin: 0; }
     .hero { display: grid; gap: 22px; align-items: center; padding-block: 26px; }
-    .hero h1 { max-width: 12ch; font-size: clamp(2.45rem, 2rem + 3.1vw, 4.55rem); line-height: 1; letter-spacing: -.065em; font-weight: 760; }
-    .hero p { max-width: 34ch; margin-top: 11px; color: var(--muted); }
+    .hero h1 { max-width: 11ch; font-size: clamp(2.6rem, 2.15rem + 3.3vw, 4.9rem); line-height: 1.01; letter-spacing: -.063em; font-weight: 760; }
+    .hero p { max-width: 34ch; margin-top: 12px; color: var(--muted); }
+    .hero .button { margin-top: 17px; }
     .route-map {
       position: relative;
       isolation: isolate;
       margin: 0;
-      padding: clamp(16px, 3vw, 24px);
-      border-radius: 17px;
-      border: 1px solid #244a40;
+      padding: clamp(16px, 3vw, 28px);
+      border-radius: 19px;
+      border: 1px solid #345a57;
       color: #e9fcf2;
       background: var(--deep);
       overflow: hidden;
@@ -59,27 +62,35 @@ ${shellStyles}
       inset: 0;
       z-index: -1;
       background:
-        radial-gradient(ellipse at 68% 90%, #2a6d57 0%, transparent 68%),
-        radial-gradient(circle, #79d4ad50 1px, transparent 1.5px) 0 0 / 17px 17px;
-      opacity: .75;
+        radial-gradient(ellipse at 50% 75%, #34645b 0%, transparent 65%),
+        linear-gradient(#70babb1a 1px, transparent 1px) 0 0 / 21px 21px,
+        linear-gradient(90deg, #70babb1a 1px, transparent 1px) 0 0 / 21px 21px;
+    }
+    .route-map::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 14% 0 -27%;
+      background: repeating-radial-gradient(ellipse at center, transparent 0 16px, #a6ecc918 17px, transparent 18px 29px);
+      mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
     }
     .route-map figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: .84rem; font-weight: 680; }
     #route-caption { color: #b5dfcc; font-weight: 550; }
     .route-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1fr); align-items: start; margin-top: 18px; }
     .route-node { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: .79rem; font-weight: 610; line-height: 1.25; }
-    .route-symbol { display: grid; place-items: center; width: clamp(43px, 5vw, 68px); aspect-ratio: 1; border: 1px solid #72aa94; border-radius: 15px; color: var(--mint); background: #173c33; }
+    .route-symbol { display: grid; place-items: center; width: clamp(43px, 5vw, 68px); aspect-ratio: 1; border: 1px solid #72aa94; border-radius: 15px; color: var(--accent); background: #173933; }
     .route-symbol > span { display: grid; place-items: center; width: 100%; height: 100%; }
     .route-symbol .icon { width: 54%; height: 54%; }
-    .route-node:nth-child(3) .route-symbol { color: var(--deep); border-color: var(--mint); background: var(--mint); box-shadow: 0 0 20px #a4f3cf45; }
+    .route-node:nth-child(3) .route-symbol { color: var(--deep); border-color: var(--accent); background: var(--accent); box-shadow: 0 0 28px #a4f3cf40; }
     .route-wire { position: relative; align-self: start; margin-top: calc(clamp(43px, 5vw, 68px) / 2); border-top: 1px solid #8ed6b7; }
     .route-wire::after { content: ""; position: absolute; right: 0; top: -4px; width: 7px; height: 7px; border-top: 1px solid #8ed6b7; border-right: 1px solid #8ed6b7; transform: rotate(45deg); }
     .route-map[data-route=strict] .route-wire:nth-child(4) { border-top-style: dashed; opacity: .56; }
     .route-map[data-route=strict] .route-node:last-child .route-symbol { color: #f7d1ad; border-color: #b58260; }
 
-    .setup { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 9px 24px #18382a0b; }
+    .setup { display: grid; grid-template-columns: minmax(0, 1fr); scroll-margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 14px 32px #0004; }
     .step { min-width: 0; padding: clamp(16px, 2.35vw, 27px); }
     .step + .step { border-top: 1px solid var(--line); }
-    .step:last-child { border-radius: 0 0 15px 15px; background: #f3f8f3; }
+    .step:last-child { border-radius: 0 0 15px 15px; background: var(--raised); }
     .step-title { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--ink); font-size: 1.12rem; font-weight: 740; letter-spacing: -.021em; }
     .step-title .icon { margin-inline-start: auto; color: var(--accent); }
     #action-title { scroll-margin-top: 16px; }
@@ -90,12 +101,12 @@ ${shellStyles}
     .choices { display: grid; gap: 4px; }
     .device-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .choice { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 9px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.25; }
-    .choice:hover { background: #edf4ee; }
-    .choice:has(input:checked) { border-color: #83b699; background: var(--selection); color: #084f3b; font-weight: 655; }
+    .choice:hover { background: #1e2e33; }
+    .choice:has(input:checked) { border-color: #6da095; background: var(--selection); color: var(--accent); font-weight: 655; }
     input[type=radio] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
     .action > h3 { font-size: 1.26rem; letter-spacing: -.025em; }
     .action > p, .install-note, .profile p, details p { margin-block: 6px 10px; color: var(--muted); font-size: .93rem; }
-    .action .next-choice { padding: 10px 12px; border-inline-start: 2px solid #74a893; background: #e8f2eb; }
+    .action .next-choice { padding: 10px 12px; border-inline-start: 2px solid #80baad; background: #21363a; }
     .steps { display: grid; gap: 12px; margin: 0; padding-inline-start: 1.4em; }
     .steps li::marker { color: var(--accent); font-size: .83em; font-weight: 740; }
     .action .steps { margin-block: 7px 13px; }
@@ -107,7 +118,7 @@ ${shellStyles}
     .protocol { display: inline-block; margin-left: .5em; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: var(--surface); font-size: .71rem; font-weight: 650; letter-spacing: 0; white-space: nowrap; }
     .profile-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
     .copy-status { color: var(--accent); font-size: .86rem; }
-    .key textarea, select { display: block; width: 100%; padding: 9px; border: 1px solid #9bb7a9; border-radius: 7px; background: var(--surface); color: var(--ink); }
+    .key textarea, select { display: block; width: 100%; padding: 9px; border: 1px solid var(--action-border); border-radius: 7px; background: var(--surface); color: var(--ink); }
     .key textarea { margin-block: 1px 8px; resize: vertical; font: .83rem/1.45 ui-monospace, monospace; }
     select { min-height: 44px; margin-bottom: 11px; font: inherit; }
     .separated { margin-top: 10px; border-top: 1px solid var(--line); }
@@ -122,8 +133,8 @@ ${shellStyles}
     .fallback h2 { margin-block: 12px; }
     .fallback .profile { padding: 12px 0; border-top: 1px solid var(--line); }
     @media (min-width: 54rem) {
-      .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 35px; padding-block: 36px 28px; }
-      .route-flow { margin-block: 23px 5px; }
+      .hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 36px; padding-block: 34px 28px; }
+      .route-flow { margin-block: 37px 23px; }
       .setup { grid-template-columns: minmax(0, .82fr) minmax(0, 1.13fr) minmax(0, 1.9fr); }
       .step + .step { border-top: 0; border-left: 1px solid var(--line); }
       .step:last-child { border-radius: 0 15px 15px 0; }
@@ -150,8 +161,9 @@ ${shellStyles}
   <main class="wrap">
     <div class="hero">
       <div>
-        <h1>Подключение к&nbsp;VPN</h1>
-        <p>Выберите устройство и сценарий.</p>
+        <h1>Подключите VPN</h1>
+        <p>Установите клиент, выберите профиль и проверьте соединение.</p>
+        <a class="button primary" id="start-link" href="#profile-bank">Начать настройку ${icon('arrow')}</a>
       </div>
       <figure class="route-map" id="route-map" data-route="connect">
         <figcaption>Схема маршрута <span id="route-caption">При подключении</span></figcaption>
@@ -177,7 +189,7 @@ ${shellStyles}
       </figure>
     </div>
 
-    <div class="setup" id="start" hidden>
+    <div class="setup" id="start" tabindex="-1" hidden>
       <section class="step" aria-labelledby="device-title">
         <h2 class="step-title" id="device-title"><span class="step-number">1</span> Устройство ${icon('device')}</h2>
         <fieldset>
@@ -286,8 +298,9 @@ __PROFILE_CARDS__
     </section>
 
     <nav class="help" aria-label="Другие инструкции">
-      <a href="guide/#troubleshooting">${icon('help')} Не получается подключиться</a>
+      <a href="help/">${icon('help')} Помощь с подключением</a>
       <a id="lan" href="guide/#lan">${icon('device')} Локальные устройства</a>
+      <a href="help/#forum">${icon('chat')} Форум</a>
     </nav>
   </main>
   <footer class="wrap footer">__BUILD_LABEL__</footer>
@@ -377,6 +390,7 @@ __PROFILE_CARDS__
           byId('client-name').textContent = option.app;
           byId('client-requirement').textContent = option.requirement;
           const link = byId('client-link');
+          link.classList.toggle('primary', !profile);
           const russianStore = region === 'ru' && option.ruDownload;
           link.href = russianStore || option.download;
           link.querySelector('span').textContent = option.label;
@@ -480,6 +494,7 @@ __PROFILE_CARDS__
       render();
       profileBank.hidden = true;
       start.hidden = false;
+      byId('start-link').href = '#start';
 
       start.addEventListener('change', event => {
         if (event.target === select) profileOverride = select.value;
@@ -563,6 +578,8 @@ export default {
     if (path === '/favicon.ico') return new Response(null, { status: 204, headers: HEADERS });
     if (path === '/guide') return new Response(null, { status: 308, headers: { ...HEADERS, Location: '/guide/' } });
     if (path === '/guide/') return new Response(guide, { headers: HTML_HEADERS });
+    if (path === '/help') return new Response(null, { status: 308, headers: { ...HEADERS, Location: '/help/' } });
+    if (path === '/help/') return new Response(help, { headers: HTML_HEADERS });
     if (path !== '/') return new Response('Not found', { status: 404, headers: HEADERS });
     if (profiles.some(profile => !env[profile.secret])) {
       return new Response('Страница готовится. Попробуйте позже.', { status: 503, headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });

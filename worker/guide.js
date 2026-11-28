@@ -7,7 +7,8 @@ export default String.raw`<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#eef3ee">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101418">
   <title>Документация по VPN</title>
   <style>
 ${shellStyles}
@@ -21,7 +22,7 @@ ${shellStyles}
     .contents-title .icon { color: var(--accent); }
     .contents-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 4px; }
     .contents a { display: flex; align-items: center; min-height: 44px; padding: 5px 8px; border-radius: 6px; color: var(--muted); font-size: .87rem; line-height: 1.25; text-decoration: none; }
-    .contents a:hover { color: var(--accent); background: #edf4ee; }
+    .contents a:hover { color: var(--accent); background: var(--raised); }
     .contents a[aria-current=location] { color: var(--accent); background: var(--selection); font-weight: 680; }
     .guide-content { grid-area: article; min-width: 0; align-self: start; padding: clamp(16px, 3.5vw, 34px); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
     h2, h3 { line-height: 1.25; }
@@ -36,15 +37,15 @@ ${shellStyles}
     .guide-content section + section { margin-top: 24px; padding-top: 21px; border-top: 1px solid var(--line); }
     [id] { scroll-margin-top: 18px; }
     .small { color: var(--muted); font-size: .86rem; }
-    .callout { padding: 10px 13px; border-left: 2px solid #5d9e83; background: #eaf4ec; border-radius: 0 7px 7px 0; }
+    .callout { padding: 10px 13px; border-left: 2px solid #85c6b7; background: var(--selection); border-radius: 0 7px 7px 0; }
     .guide-content details { margin-block: 8px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 8px; }
     .guide-content details[open] { padding-bottom: 5px; }
     .platform-guide summary { color: var(--ink); }
     .platform-guide summary:hover { color: var(--accent); }
     code, pre { font: .9em/1.55 ui-monospace, monospace; overflow-wrap: anywhere; }
-    pre { padding: 12px; white-space: pre-wrap; background: #edf4ee; border: 1px solid var(--line); border-radius: 8px; }
+    pre { padding: 12px; white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
     label { display: block; margin: 12px 0 5px; font-weight: 650; }
-    textarea { display: block; width: 100%; max-width: 32rem; padding: 9px; border: 1px solid #9bb7a9; border-radius: 8px; background: var(--surface); color: var(--ink); resize: vertical; }
+    textarea { display: block; width: 100%; max-width: 32rem; padding: 9px; border: 1px solid var(--action-border); border-radius: 8px; background: var(--raised); color: var(--ink); resize: vertical; }
     #lan-download { margin-top: 9px; }
     #lan-status { min-height: 1.6em; }
     @media (min-width: 54rem) {
@@ -59,7 +60,7 @@ ${shellStyles}
   </style>
 </head>
 <body>
-  ${header(true)}
+  ${header('guide')}
   <main class="wrap guide-layout">
     <div class="guide-intro">
       ${icon('book')}
@@ -74,6 +75,7 @@ ${shellStyles}
           <a class="topic-link" href="#troubleshooting">Проблемы с подключением</a>
           <a class="topic-link" href="#hysteria">Профиль Hysteria 2</a>
           <a href="#direct">Прямой выход</a>
+          <a href="#lists">Списки маршрутизации</a>
           <a href="#strict">Блокировка без VPN</a>
           <a href="#gateway">Управляемый шлюз</a>
           <a href="#verify">Проверка маршрутов</a>
@@ -163,6 +165,20 @@ socks5:
       <h3 id="direct-linux">Linux</h3>
       <p>Используйте <a href="#gateway">шлюз с правилами по доменам</a>. Для выделенного IPv4 проверьте <a href="#direct-ip">адресное исключение</a> в AmneziaVPN. Администратор также может настроить маршруты и исходящий фильтр на устройстве. Проверьте, что при исчезновении VPN-маршрута запросы вне списка блокируются.</p>
       <p><a href="#gateway">Настроить политику на шлюзе</a> · <a href="#verify">Проверить результат</a>.</p>
+    </section>
+
+    <section id="lists">
+      <h2>Списки для маршрутизации</h2>
+      <p class="small">Снимок источников на 28.11.2026. Для строгого режима согласуйте каждый прямой маршрут отдельно.</p>
+      <dl>
+        <dt>RU-сервисы напрямую</dt>
+        <dd><a href="https://github.com/kyoresuas/ru-direct/releases/tag/latest">ru-direct</a> опубликовал <code>ru-lite.amnezia.json</code> с IPv4-подсетями, файл обновлён 28.11.2026. Используйте его для отбора отдельных исключений. Политику прямого выхода задаёт администратор.</dd>
+        <dt>Блокировки в РФ</dt>
+        <dd><a href="https://github.com/runetfreedom/russia-blocked-geosite/releases/tag/202611281114">RunetFreedom</a>, выпуск 28.11.2026. <code>geosite.dat</code>, категория <code>ru-blocked</code> для Xray и V2Ray.</dd>
+        <dt>Ограничения по RU-IP</dt>
+        <dd><a href="https://github.com/itdoginfo/allow-domains/releases/tag/2026-11-23_20-28">GeoBlock</a>, выпуск 23.11.2026. <code>geoblock.srs</code> для sing-box. Для Xray доступна категория <code>russia-inside@geoblock</code>.</dd>
+      </dl>
+      <p class="callout">AmneziaVPN импортирует свой JSON с IPv4-адресами и подсетями. Для строгой блокировки нужен постоянный фильтр на устройстве или шлюзе. <a href="#strict">Настройка защиты</a>.</p>
     </section>
 
     <section id="strict">

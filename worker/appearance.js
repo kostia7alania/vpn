@@ -11,6 +11,8 @@ const icons = {
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/>',
+  chat: '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3.5a7.5 7.5 0 1 1 13.5-4Z"/><path d="M9 12h7"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
 };
 
 export function icon(name) {
@@ -19,39 +21,54 @@ export function icon(name) {
 
 export const shellStyles = String.raw`
   :root {
-    color-scheme: light;
-    --bg: #eef3ee;
-    --surface: #fffefa;
-    --ink: #142b25;
-    --muted: #4f655e;
-    --line: #cddbd3;
-    --accent: #096147;
-    --selection: #e0f2e9;
-    --deep: #102c28;
-    --mint: #a4f3cf;
+    color-scheme: dark;
+    --bg: #101418;
+    --surface: #171f25;
+    --raised: #1b262c;
+    --ink: #edf5f4;
+    --muted: #aebfc3;
+    --line: #34464d;
+    --action-border: #5b737a;
+    --accent: #a3efda;
+    --selection: #243b40;
+    --deep: #102324;
+    --accent-ink: #102924;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; color: var(--ink); background: var(--bg); font: 1rem/1.55 system-ui, sans-serif; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    color: var(--ink);
+    background: radial-gradient(ellipse at 85% 0%, #193033 0, transparent 45rem), var(--bg);
+    background-repeat: no-repeat;
+    font: 1rem/1.55 system-ui, sans-serif;
+  }
   [hidden] { display: none !important; }
   a { color: var(--accent); text-underline-offset: .22em; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
   .icon { flex: none; width: 1.2em; height: 1.2em; }
-  .top { border-bottom: 1px solid var(--line); background: #f7faf6; }
-  .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; min-height: 64px; }
-  .top a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; color: var(--ink); text-decoration: none; }
-  .top-link { font-weight: 620; font-size: .9rem; }
-  .top-link:hover { color: var(--accent); }
-  .brand { font-weight: 770; letter-spacing: -.025em; }
-  .brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--mint); background: var(--deep); }
-  .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid #9bb7a9; border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit; font-size: .92rem; font-weight: 690; text-align: center; text-decoration: none; cursor: pointer; }
+  .top { border-bottom: 1px solid var(--line); background: #111c20; }
+  .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 66px; }
+  .top a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; text-decoration: none; }
+  .top-links { display: flex; align-items: center; gap: 5px; }
+  .top-link { padding-inline: 12px; border: 1px solid transparent; border-radius: 9px; color: var(--muted); font-weight: 620; font-size: .89rem; }
+  .top-link:hover { color: var(--ink); }
+  .top-link[aria-current=page] { color: var(--accent); border-color: var(--line); background: var(--surface); }
+  .brand { color: var(--ink); font-weight: 770; letter-spacing: -.028em; white-space: nowrap; }
+  .brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #52847d; border-radius: 10px; color: var(--accent); background: var(--deep); }
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--action-border); border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit; font-size: .92rem; font-weight: 690; text-align: center; text-decoration: none; cursor: pointer; }
   .button:hover { background: var(--selection); }
-  .primary { color: #fff; background: var(--accent); border-color: transparent; }
-  .primary:hover { background: #074b37; }
+  .primary { color: var(--accent-ink); background: var(--accent); border-color: transparent; }
+  .primary:hover { background: #bcf6e6; }
   summary { min-height: 44px; padding-block: 11px; color: var(--accent); cursor: pointer; font-size: .93rem; font-weight: 630; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 36rem) {
     .wrap { width: calc(100% - 30px); }
+    .top-inner { flex-wrap: wrap; padding-block: 5px 7px; }
+    .top-links { width: 100%; }
+    .top-link { flex: 1; justify-content: center; min-width: 0; padding-inline: 5px; }
     .top-link .icon { display: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -62,13 +79,23 @@ export const shellStyles = String.raw`
   }
 `;
 
-export function header(documentation = false) {
+const navigation = [
+  ['setup', '', 'Подключение', 'route'],
+  ['guide', 'guide/', 'Документация', 'book'],
+  ['help', 'help/', 'Помощь', 'help'],
+];
+
+export function header(page = 'setup') {
+  const base = page === 'setup' ? '' : '../';
+  const links = navigation.map(([id, path, label, symbol]) =>
+    `<a class="top-link" href="${base + path || './'}"${page === id ? ' aria-current="page"' : ''}>${icon(symbol)} ${label}</a>`
+  ).join('\n        ');
   return `<header class="top">
     <div class="wrap top-inner">
-      <a class="brand" href="${documentation ? '../' : './'}"><span class="brand-icon">${icon('route')}</span> Настройка VPN</a>
-      ${documentation
-        ? `<a class="top-link" href="../">К подключению ${icon('arrow')}</a>`
-        : `<a class="top-link" href="guide/">${icon('book')} Документация</a>`}
+      <a class="brand" href="${base || './'}"><span class="brand-icon">${icon('route')}</span> Настройка VPN</a>
+      <nav class="top-links" aria-label="Разделы сайта">
+        ${links}
+      </nav>
     </div>
   </header>`;
 }

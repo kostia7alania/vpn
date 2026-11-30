@@ -8,7 +8,7 @@ const topics = [
   ['verify/', 'check', 'Проверить соединение', 'IP, DNS и IPv6', 'проверка утечка адрес провайдер блок обход'],
   ['direct/', 'route', 'Прямой выход', 'Исключения для RU-сервисов', 'split tunneling сплит раздельное туннелирование банк госуслуги'],
   ['strict/', 'shield', 'Блокировка без VPN', 'Ручное отключение, сбой и перезапуск', 'kill switch killswitch защита строгий режим firewall'],
-  ['lan/', 'device', 'Локальная и рабочая сеть', 'Принтер, NAS и рабочие туннели', 'lan tailscale netbird json'],
+  ['lan/', 'device', 'Локальная и рабочая сеть', 'Принтер, NAS, SIP-телефония и рабочие туннели', 'lan tailscale netbird json sip rtp voip asterisk астериск звонок звонки софтфон атс amnezia windows 11 удалённый доступ'],
   ['lists/', 'list', 'Списки для маршрутизации', 'Источники, даты и форматы', 'ru ip geosite sing-box xray amnezia json'],
 ];
 
